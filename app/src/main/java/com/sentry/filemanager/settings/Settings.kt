@@ -181,4 +181,25 @@ object Settings {
             R.string.pref_key_read_remote_files_for_thumbnail,
             R.bool.pref_default_value_read_remote_files_for_thumbnail
         )
+    val CONFLICT_RESOLUTION_MODE: SettingLiveData<com.sentry.filemanager.filejob.FileJobConflictResolutionMode> =
+        EnumSettingLiveData(
+            R.string.pref_key_conflict_resolution_mode,
+            R.string.pref_default_value_conflict_resolution_mode,
+            com.sentry.filemanager.filejob.FileJobConflictResolutionMode::class.java
+        )
+
+    val CONFLICT_AUTO_FOLDER_ACTION: SettingLiveData<com.sentry.filemanager.filejob.FileJobAutoFolderAction> =
+        EnumSettingLiveData(
+            R.string.pref_key_conflict_auto_folder_action,
+            R.string.pref_default_value_conflict_auto_folder_action,
+            com.sentry.filemanager.filejob.FileJobAutoFolderAction::class.java
+        )
+
+    val CONFLICT_AUTO_FILE_ACTION: SettingLiveData<com.sentry.filemanager.filejob.FileJobAutoFileAction> =
+        EnumSettingLiveData(
+            R.string.pref_key_conflict_auto_file_action,
+            R.string.pref_default_value_conflict_auto_file_action,
+            com.sentry.filemanager.filejob.FileJobAutoFileAction::class.java
+        )
+
 }

@@ -396,3 +396,17 @@ fun Path.asByteStringListPath(): ByteStringListPath<*> {
     this as? ByteStringListPath<*> ?: throw ProviderMismatchException(toString())
     return this
 }
+
+fun Path.deleteRecursivelyCompat() {
+    java8.nio.file.Files.walkFileTree(this, object : java8.nio.file.SimpleFileVisitor<Path>() {
+        override fun visitFile(file: Path, attrs: java8.nio.file.attribute.BasicFileAttributes): java8.nio.file.FileVisitResult {
+            file.delete()
+            return java8.nio.file.FileVisitResult.CONTINUE
+        }
+        override fun postVisitDirectory(dir: Path, exc: java.io.IOException?): java8.nio.file.FileVisitResult {
+            if (exc != null) throw exc
+            dir.delete()
+            return java8.nio.file.FileVisitResult.CONTINUE
+        }
+    })
+}

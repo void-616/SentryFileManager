@@ -299,7 +299,7 @@
         <activity
             android:name="com.sentry.filemanager.filejob.FileJobConflictDialogActivity"
             android:autoRemoveFromRecents="true"
-            android:theme="@style/Theme.MaterialFiles.Translucent" />
+            android:theme="@style/Theme.MaterialFiles" />
 
         <activity
             android:name="com.sentry.filemanager.viewer.saveas.SaveAsActivity"

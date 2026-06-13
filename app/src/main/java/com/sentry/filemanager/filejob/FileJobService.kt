@@ -200,5 +200,10 @@ class FileJobService : Service() {
             pendingJobs.removeFirst { it.id == id }
             instance?.cancelJob(id)
         }
+
+        @MainThread
+        fun cancelNotification(id: Int) {
+            instance?.notificationManager?.cancel(id)
+        }
     }
 }

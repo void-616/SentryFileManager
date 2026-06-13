@@ -109,6 +109,38 @@
             android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
     </PreferenceCategory>
 
+    
+    <PreferenceCategory android:title="@string/settings_conflict_resolution_category">
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_conflict_resolution_mode"
+            android:title="@string/settings_conflict_resolution_mode_title"
+            android:defaultValue="@string/pref_default_value_conflict_resolution_mode"
+            android:entries="@array/settings_conflict_resolution_mode_entries"
+            android:entryValues="@array/pref_entry_values_conflict_resolution_mode"
+            app:useSimpleSummaryProvider="true" />
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_conflict_auto_folder_action"
+            android:title="@string/settings_conflict_auto_folder_action_title"
+            android:summary="@string/settings_conflict_auto_folder_action_summary"
+            android:dependency="@string/pref_key_conflict_resolution_mode"
+            android:defaultValue="@string/pref_default_value_conflict_auto_folder_action"
+            android:entries="@array/settings_conflict_auto_folder_action_entries"
+            android:entryValues="@array/pref_entry_values_conflict_auto_folder_action"
+            app:useSimpleSummaryProvider="true" />
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_conflict_auto_file_action"
+            android:title="@string/settings_conflict_auto_file_action_title"
+            android:summary="@string/settings_conflict_auto_file_action_summary"
+            android:dependency="@string/pref_key_conflict_resolution_mode"
+            android:defaultValue="@string/pref_default_value_conflict_auto_file_action"
+            android:entries="@array/settings_conflict_auto_file_action_entries"
+            android:entryValues="@array/pref_entry_values_conflict_auto_file_action"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
     <PreferenceCategory android:title="SentryFM — Features">
         <Preference
             android:key="sentry_automation_rules"

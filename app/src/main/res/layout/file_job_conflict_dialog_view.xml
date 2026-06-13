@@ -1,214 +1,431 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<!--
-  ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
-  ~ All Rights Reserved.
-  -->
-
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/two_line_list_item_height"
-        android:paddingStart="?dialogPreferredPadding"
-        android:paddingEnd="?dialogPreferredPadding"
-        android:clipToPadding="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="@dimen/touch_target_size"
-            android:layout_height="@dimen/touch_target_size"
-            android:layout_marginStart="-4dp"
-            android:layout_marginEnd="12dp"
-            android:clipToPadding="false"
-            android:padding="@dimen/touch_target_large_icon_padding">
-
-            <ImageView
-                android:id="@+id/targetIconImage"
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
-                android:layout_gravity="center"
-                android:scaleType="centerCrop" />
-
-            <ImageView
-                android:id="@+id/targetThumbnailImage"
-                android:layout_width="@dimen/large_icon_size"
-                android:layout_height="@dimen/large_icon_size"
-                android:scaleType="centerCrop" />
-
-            <com.sentry.filemanager.ui.DisabledAlphaImageView
-                android:id="@+id/targetAppIconBadgeImage"
-                android:layout_width="@dimen/badge_size_plus_1dp"
-                android:layout_height="@dimen/badge_size_plus_1dp"
-                android:layout_gravity="end|bottom"
-                android:layout_marginStart="-0.5dp"
-                android:layout_marginEnd="-0.5dp"
-                android:layout_marginTop="-0.5dp"
-                android:layout_marginBottom="-0.5dp"
-                android:duplicateParentState="true" />
-
-            <ImageView
-                android:id="@+id/targetBadgeImage"
-                android:layout_width="@dimen/badge_size"
-                android:layout_height="@dimen/badge_size"
-                android:layout_gravity="end|bottom"
-                android:background="@drawable/badge_background_18dp" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <!-- Lint says android:ellipsize="middle" and android:maxLines="1" crashes. -->
-            <TextView
-                android:id="@+id/targetNameText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="middle"
-                android:singleLine="true"
-                android:textAppearance="?textAppearanceListItem" />
-
-            <TextView
-                android:id="@+id/targetDescriptionText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="?textAppearanceListItemSecondary"
-                android:textColor="?android:textColorSecondary" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/two_line_list_item_height"
-        android:layout_marginTop="-8dp"
-        android:paddingStart="?dialogPreferredPadding"
-        android:paddingEnd="?dialogPreferredPadding"
-        android:clipToPadding="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="@dimen/touch_target_size"
-            android:layout_height="@dimen/touch_target_size"
-            android:layout_marginStart="-4dp"
-            android:layout_marginEnd="12dp"
-            android:padding="@dimen/touch_target_large_icon_padding"
-            android:clipToPadding="false">
-
-            <ImageView
-                android:id="@+id/sourceIconImage"
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
-                android:layout_gravity="center"
-                android:scaleType="centerCrop" />
-
-            <ImageView
-                android:id="@+id/sourceThumbnailImage"
-                android:layout_width="@dimen/large_icon_size"
-                android:layout_height="@dimen/large_icon_size"
-                android:scaleType="centerCrop" />
-
-            <com.sentry.filemanager.ui.DisabledAlphaImageView
-                android:id="@+id/sourceAppIconBadgeImage"
-                android:layout_width="@dimen/badge_size_plus_1dp"
-                android:layout_height="@dimen/badge_size_plus_1dp"
-                android:layout_gravity="end|bottom"
-                android:layout_marginStart="-0.5dp"
-                android:layout_marginEnd="-0.5dp"
-                android:layout_marginTop="-0.5dp"
-                android:layout_marginBottom="-0.5dp"
-                android:duplicateParentState="true" />
-
-            <ImageView
-                android:id="@+id/sourceBadgeImage"
-                android:layout_width="@dimen/badge_size"
-                android:layout_height="@dimen/badge_size"
-                android:layout_gravity="end|bottom"
-                android:background="@drawable/badge_background_18dp" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <!-- Lint says android:ellipsize="middle" and android:maxLines="1" crashes. -->
-            <TextView
-                android:id="@+id/sourceNameText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="middle"
-                android:singleLine="true"
-                android:textAppearance="?textAppearanceListItem" />
-
-            <TextView
-                android:id="@+id/sourceDescriptionText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="?textAppearanceListItemSecondary"
-                android:textColor="?android:textColorSecondary" />
-        </LinearLayout>
-    </LinearLayout>
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="-8dp"
         android:orientation="vertical">
 
-        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
-            android:id="@+id/showNameLayout"
+        <!-- Drag handle -->
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/badge_background_18dp"
+            android:backgroundTint="?colorControlNormal" />
+
+        <!-- Header -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="?dialogPreferredPadding"
-            android:paddingEnd="?dialogPreferredPadding"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:foreground="?selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <!-- NOTE: Somehow android:layout_margin="-3dp" doesn't work. -->
-            <ImageView
-                android:id="@+id/showNameArrowImage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="-3dp"
-                android:layout_marginEnd="-3dp"
-                android:layout_marginTop="-3dp"
-                android:layout_marginBottom="-3dp"
-                android:src="@drawable/arrow_end_icon_white_24dp"
-                app:tint="?colorControlNormal" />
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
 
             <TextView
+                android:id="@+id/headerTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="?dialogPreferredPadding"
-                android:text="@string/file_job_conflict_show_name"
-                android:textAppearance="?textAppearanceListItem" />
-        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="?android:textColorPrimary"
+                android:layout_marginBottom="4dp" />
 
+            <TextView
+                android:id="@+id/headerSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="?android:textColorSecondary"
+                android:lineSpacingMultiplier="1.4" />
+
+        </LinearLayout>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?android:attr/listDivider" />
+
+        <!-- File comparison cards -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:gravity="top">
+
+            <!-- Copying card (LEFT) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@drawable/conflict_card_background"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="COPYING"
+                    android:textSize="9sp"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.06"
+                    android:textColor="?android:textColorSecondary"
+                    android:layout_marginBottom="6dp" />
+
+                <FrameLayout
+                    android:layout_width="@dimen/touch_target_size"
+                    android:layout_height="@dimen/touch_target_size"
+                    android:layout_marginBottom="4dp"
+                    android:padding="@dimen/touch_target_large_icon_padding">
+
+                    <ImageView
+                        android:id="@+id/sourceIconImage"
+                        android:layout_width="@dimen/icon_size"
+                        android:layout_height="@dimen/icon_size"
+                        android:layout_gravity="center"
+                        android:scaleType="centerCrop" />
+
+                    <ImageView
+                        android:id="@+id/sourceThumbnailImage"
+                        android:layout_width="@dimen/large_icon_size"
+                        android:layout_height="@dimen/large_icon_size"
+                        android:scaleType="centerCrop" />
+
+                    <com.sentry.filemanager.ui.DisabledAlphaImageView
+                        android:id="@+id/sourceAppIconBadgeImage"
+                        android:layout_width="@dimen/badge_size_plus_1dp"
+                        android:layout_height="@dimen/badge_size_plus_1dp"
+                        android:layout_gravity="end|bottom"
+                        android:duplicateParentState="true" />
+
+                    <ImageView
+                        android:id="@+id/sourceBadgeImage"
+                        android:layout_width="@dimen/badge_size"
+                        android:layout_height="@dimen/badge_size"
+                        android:layout_gravity="end|bottom"
+                        android:background="@drawable/badge_background_18dp" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/sourceNameText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="?android:textColorPrimary" />
+
+                <TextView
+                    android:id="@+id/sourceDescriptionText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textSize="11sp"
+                    android:textColor="?android:textColorSecondary"
+                    android:layout_marginTop="2dp" />
+
+                <!-- newer badge (dynamic) -->
+                <TextView
+                    android:id="@+id/sourceNewerBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="newer"
+                    android:textSize="10sp"
+                    android:textColor="#3B6D11"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/file_job_conflict_newer_badge_background"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Arrow -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="→"
+                android:textSize="18sp"
+                android:textColor="?android:textColorSecondary"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:layout_gravity="center_vertical" />
+
+            <!-- Destination card (RIGHT) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@drawable/conflict_card_background"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DESTINATION"
+                    android:textSize="9sp"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.06"
+                    android:textColor="?android:textColorSecondary"
+                    android:layout_marginBottom="6dp" />
+
+                <FrameLayout
+                    android:layout_width="@dimen/touch_target_size"
+                    android:layout_height="@dimen/touch_target_size"
+                    android:layout_marginBottom="4dp"
+                    android:padding="@dimen/touch_target_large_icon_padding">
+
+                    <ImageView
+                        android:id="@+id/targetIconImage"
+                        android:layout_width="@dimen/icon_size"
+                        android:layout_height="@dimen/icon_size"
+                        android:layout_gravity="center"
+                        android:scaleType="centerCrop" />
+
+                    <ImageView
+                        android:id="@+id/targetThumbnailImage"
+                        android:layout_width="@dimen/large_icon_size"
+                        android:layout_height="@dimen/large_icon_size"
+                        android:scaleType="centerCrop" />
+
+                    <com.sentry.filemanager.ui.DisabledAlphaImageView
+                        android:id="@+id/targetAppIconBadgeImage"
+                        android:layout_width="@dimen/badge_size_plus_1dp"
+                        android:layout_height="@dimen/badge_size_plus_1dp"
+                        android:layout_gravity="end|bottom"
+                        android:duplicateParentState="true" />
+
+                    <ImageView
+                        android:id="@+id/targetBadgeImage"
+                        android:layout_width="@dimen/badge_size"
+                        android:layout_height="@dimen/badge_size"
+                        android:layout_gravity="end|bottom"
+                        android:background="@drawable/badge_background_18dp" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/targetNameText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="?android:textColorPrimary" />
+
+                <TextView
+                    android:id="@+id/targetDescriptionText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textSize="11sp"
+                    android:textColor="?android:textColorSecondary"
+                    android:layout_marginTop="2dp" />
+
+                <!-- newer badge (dynamic) -->
+                <TextView
+                    android:id="@+id/targetNewerBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="10sp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:layout_marginTop="4dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Section label -->
+        <TextView
+            android:id="@+id/sectionLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="?android:textColorSecondary"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp" />
+
+        <!-- Folder options -->
+        <RadioGroup
+            android:id="@+id/folderOptionsGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/conflict_card_background"
+            android:visibility="gone">
+
+            <RadioButton
+                android:id="@+id/optionMerge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Merge contents"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionFolderRename"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Rename the copy"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionFolderSkip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Skip this folder"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionReplaceFolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Replace destination folder"
+                android:textColor="#CC3333"
+                android:textSize="13sp" />
+
+        </RadioGroup>
+
+        <!-- File options -->
+        <RadioGroup
+            android:id="@+id/fileOptionsGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/conflict_card_background"
+            android:visibility="gone">
+
+            <RadioButton
+                android:id="@+id/optionOverwrite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Overwrite"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionFileRename"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Rename the copy"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionFileSkip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Skip this file"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionKeepNewer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Keep newer"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/optionKeepLarger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Keep larger"
+                android:textSize="13sp" />
+
+        </RadioGroup>
+
+        <!-- Rename field -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/nameLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="?dialogPreferredPadding"
-            android:layout_marginEnd="?dialogPreferredPadding"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
             android:visibility="gone"
             app:endIconMode="custom"
             app:endIconDrawable="@drawable/reset_icon_white_24dp"
@@ -223,18 +440,69 @@
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
-    </LinearLayout>
 
-    <CheckBox
-        android:id="@+id/allCheck"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dialog_padding_minus_7dp"
-        android:layout_marginEnd="?dialogPreferredPadding"
-        android:paddingStart="@dimen/dialog_padding_minus_7dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:text="@string/file_job_action_all"
-        android:textAppearance="?textAppearanceListItem" />
-</LinearLayout>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Apply to all -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/conflict_card_background"
+            android:paddingStart="8dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <CheckBox
+                android:id="@+id/allCheck"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp" />
+
+        </LinearLayout>
+
+        <!-- Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp"
+            android:gravity="end">
+
+            <Button
+                android:id="@+id/btnCancel"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@android:string/cancel"
+                android:textSize="14sp"
+                android:textColor="#CC3333" />
+
+            <Button
+                android:id="@+id/btnSkip"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="@string/skip" />
+
+            <Button
+                android:id="@+id/btnConfirm"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:text="@string/file_job_conflict_confirm" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

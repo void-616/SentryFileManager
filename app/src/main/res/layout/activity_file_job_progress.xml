@@ -5,18 +5,23 @@
     android:layout_height="match_parent"
     android:background="#88000000">
 
-    <LinearLayout
+    <ScrollView
         android:id="@+id/cardRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="?colorSurface"
+        android:elevation="8dp"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
-        android:paddingBottom="8dp"
-        android:elevation="8dp">
+        android:paddingBottom="8dp">
 
         <!-- Title row -->
         <LinearLayout
@@ -30,7 +35,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="16sp"
+                android:textSize="17sp"
                 android:textStyle="bold"
                 android:textColor="?android:textColorPrimary"
                 android:text="Extracting…"
@@ -42,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:textSize="16sp"
+                android:textSize="17sp"
                 android:textStyle="bold"
                 android:textColor="?colorPrimary"
                 android:text="0%" />
@@ -54,7 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textColor="?android:textColorSecondary"
             android:maxLines="1"
             android:ellipsize="middle"
@@ -82,7 +87,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:textColor="?android:textColorSecondary"
                 android:text="0 B" />
 
@@ -90,7 +95,7 @@
                 android:id="@+id/totalSizeText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:textColor="?android:textColorSecondary"
                 android:text="/ 0 B" />
         </LinearLayout>
@@ -102,7 +107,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="4dp"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textColor="?colorPrimary"
             android:text="▶ Show details"
             android:padding="6dp"
@@ -117,6 +122,229 @@
             android:divider="?dividerHorizontal"
             android:dividerHeight="0.5dp"
             android:scrollbars="vertical" />
+
+
+        <!-- Conflict section (shown when duplicate found) -->
+        <LinearLayout
+            android:id="@+id/conflictSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/conflictTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="?android:textColorPrimary"
+                android:layout_marginBottom="2dp" />
+
+            <TextView
+                android:id="@+id/conflictSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="?android:textColorSecondary"
+                android:layout_marginBottom="8dp" />
+
+            <!-- File cards row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
+
+                <!-- NEW card -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="@drawable/conflict_card_background"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="COPYING"
+                        android:textSize="9sp"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.06"
+                        android:textColor="?android:textColorSecondary"
+                        android:layout_marginBottom="4dp" />
+
+                    <TextView
+                        android:id="@+id/conflictSourceName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="middle"
+                        android:singleLine="true"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:textColor="?android:textColorPrimary" />
+
+                    <TextView
+                        android:id="@+id/conflictSourceDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="11sp"
+                        android:textColor="?android:textColorSecondary"
+                        android:layout_marginTop="2dp" />
+
+                    <TextView
+                        android:id="@+id/conflictSourceNewer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="newer"
+                        android:textSize="9sp"
+                        android:textColor="#3B6D11"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:layout_marginTop="3dp"
+                        android:background="@drawable/file_job_conflict_newer_badge_background"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="→"
+                    android:textSize="17sp"
+                    android:textColor="?android:textColorSecondary"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp" />
+
+                <!-- OLD card -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="@drawable/conflict_card_background"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="DESTINATION"
+                        android:textSize="9sp"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.06"
+                        android:textColor="?android:textColorSecondary"
+                        android:layout_marginBottom="4dp" />
+
+                    <TextView
+                        android:id="@+id/conflictTargetName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="middle"
+                        android:singleLine="true"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="?android:textColorPrimary" />
+
+                    <TextView
+                        android:id="@+id/conflictTargetDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="11sp"
+                        android:textColor="?android:textColorSecondary"
+                        android:layout_marginTop="2dp" />
+
+                    <TextView
+                        android:id="@+id/conflictTargetNewer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="9sp"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Radio options -->
+            <RadioGroup
+                android:id="@+id/conflictOptionsGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/conflict_card_background"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Rename field -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/conflictNameLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:visibility="gone"
+                app:endIconMode="custom"
+                app:endIconDrawable="@drawable/reset_icon_white_24dp"
+                app:endIconContentDescription="@string/reset"
+                app:expandedHintEnabled="false"
+                app:placeholderText="@string/file_job_conflict_name_hint"
+                xmlns:app="http://schemas.android.com/apk/res-auto">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/conflictNameEdit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Apply to all + conflict buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <CheckBox
+                    android:id="@+id/conflictAllCheck"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="13sp"
+                    android:text="Apply to all" />
+
+                <Button
+                    android:id="@+id/conflictSkipBtn"
+                    style="?borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Skip"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/conflictConfirmBtn"
+                    style="?borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Confirm"
+                    android:textSize="14sp"
+                    android:textColor="?colorPrimary" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
         <!-- Buttons -->
         <LinearLayout
@@ -145,4 +373,8 @@
         </LinearLayout>
 
     </LinearLayout>
+
+    </ScrollView>
+
+
 </FrameLayout>

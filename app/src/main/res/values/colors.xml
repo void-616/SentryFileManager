@@ -46,4 +46,5 @@
     <color name="file_icon_red">#EA4335</color>
     <color name="file_icon_deep_red">#DB4437</color>
     <color name="file_icon_yellow">#F4B400</color>
+    <color name="launcher_icon_background">#1A1A1A</color>
 </resources>

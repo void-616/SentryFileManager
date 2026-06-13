@@ -16,6 +16,9 @@ class FileJobReceiver : BroadcastReceiver() {
             ACTION_CANCEL -> {
                 val jobId = intent.getIntExtra(EXTRA_JOB_ID, 0)
                 FileJobService.cancelJob(jobId)
+                FileJobService.cancelNotification(jobId)
+                FileJobProgressLiveData.postValue(null)
+                FileJobConflictLiveData.postValue(null)
             }
             ACTION_SHOW -> {
                 FileJobProgressActivity.userDismissed = false

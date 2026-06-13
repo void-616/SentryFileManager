@@ -828,4 +828,30 @@
 
     Built by Sentry.
     </string>
+
+    <!-- Conflict resolution settings -->
+    <string name="settings_conflict_resolution_category">Copy &amp; move</string>
+    <string name="settings_conflict_resolution_mode_title">When a duplicate is found</string>
+    <string-array name="settings_conflict_resolution_mode_entries">
+        <item>Ask me when it happens</item>
+        <item>Show me everything before starting</item>
+        <item>Handle it automatically, don\'t ask</item>
+    </string-array>
+    <string name="settings_conflict_auto_folder_action_title">Default for duplicate folders</string>
+    <string name="settings_conflict_auto_folder_action_summary">Used in automatic mode or when you tap Apply to all</string>
+    <string-array name="settings_conflict_auto_folder_action_entries">
+        <item>Merge contents</item>
+        <item>Rename the copy</item>
+        <item>Skip</item>
+    </string-array>
+    <string name="settings_conflict_auto_file_action_title">Default for duplicate files</string>
+    <string name="settings_conflict_auto_file_action_summary">Used in automatic mode or when you tap Apply to all</string>
+    <string-array name="settings_conflict_auto_file_action_entries">
+        <item>Overwrite</item>
+        <item>Rename the copy</item>
+        <item>Skip</item>
+        <item>Keep newer</item>
+        <item>Keep larger</item>
+    </string-array>
+    <string name="file_job_conflict_confirm">Confirm</string>
 </resources>

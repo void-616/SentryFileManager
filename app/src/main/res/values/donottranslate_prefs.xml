@@ -82,4 +82,28 @@
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>
     <string name="pref_key_read_remote_files_for_thumbnail">key_read_remote_files_for_thumbnail</string>
     <bool name="pref_default_value_read_remote_files_for_thumbnail">true</bool>
+    <!-- Conflict resolution settings -->
+    <string name="pref_key_conflict_resolution_mode">key_conflict_resolution_mode</string>
+    <string name="pref_default_value_conflict_resolution_mode">0</string>
+    <string-array name="pref_entry_values_conflict_resolution_mode">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="pref_key_conflict_auto_folder_action">key_conflict_auto_folder_action</string>
+    <string name="pref_default_value_conflict_auto_folder_action">0</string>
+    <string-array name="pref_entry_values_conflict_auto_folder_action">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="pref_key_conflict_auto_file_action">key_conflict_auto_file_action</string>
+    <string name="pref_default_value_conflict_auto_file_action">1</string>
+    <string-array name="pref_entry_values_conflict_auto_file_action">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
 </resources>

@@ -1,7 +1,6 @@
 @file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 package com.sentry.filemanager.settings
 
-
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -68,6 +67,27 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                 startActivity(Intent(requireContext(), com.sentry.filemanager.plugin.PluginsActivity::class.java))
                 true
             }
+
+        // Conflict resolution — enable sub-prefs only when AUTO mode is selected
+        val conflictModePref = preferenceScreen.findPreference<rikka.preference.SimpleMenuPreference>(
+            getString(R.string.pref_key_conflict_resolution_mode)
+        )
+        val conflictFolderPref = preferenceScreen.findPreference<androidx.preference.Preference>(
+            getString(R.string.pref_key_conflict_auto_folder_action)
+        )
+        val conflictFilePref = preferenceScreen.findPreference<androidx.preference.Preference>(
+            getString(R.string.pref_key_conflict_auto_file_action)
+        )
+        fun updateConflictSubPrefs(value: String?) {
+            val isAuto = value == "2"
+            conflictFolderPref?.isEnabled = isAuto
+            conflictFilePref?.isEnabled = isAuto
+        }
+        updateConflictSubPrefs(conflictModePref?.value)
+        conflictModePref?.setOnPreferenceChangeListener { _, newValue ->
+            updateConflictSubPrefs(newValue as? String)
+            true
+        }
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {

@@ -67,6 +67,7 @@ import com.sentry.filemanager.provider.common.createDirectories
 import com.sentry.filemanager.provider.common.createDirectory
 import com.sentry.filemanager.provider.common.createFile
 import com.sentry.filemanager.provider.common.delete
+import com.sentry.filemanager.provider.common.deleteRecursivelyCompat
 import com.sentry.filemanager.provider.common.deleteIfExists
 import com.sentry.filemanager.provider.common.exists
 import com.sentry.filemanager.provider.common.getFileStore
@@ -618,22 +619,20 @@ private class ErrorResult(
 private fun FileJob.showConflictDialog(
     sourceFile: FileItem,
     targetFile: FileItem,
-    type: CopyMoveType
+    type: CopyMoveType,
+    remainingConflicts: Int = 0
 ): ConflictResult =
     try {
         runBlocking {
             suspendCoroutine { continuation ->
-                BackgroundActivityStarter.startActivity(
-                    FileJobConflictDialogActivity::class.createIntent().putArgs(
-                        FileJobConflictDialogFragment.Args(
-                            sourceFile, targetFile, type
-                        ) { action, name, all ->
-                            continuation.resume(ConflictResult(action, name, all))
-                        }
-                    ), FileJobConflictDialogFragment.getTitle(sourceFile, targetFile, service),
-                    FileJobConflictDialogFragment.getMessage(sourceFile, targetFile, type, service),
-                    service
-                )
+                val event = FileJobConflictEvent(
+                    sourceFile, targetFile, type, remainingConflicts
+                ) { action, name, all ->
+                    continuation.resume(ConflictResult(action, name, all))
+                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    FileJobConflictLiveData.value = event
+                }
             }
         }
     } catch (e: InterruptedException) {
@@ -668,6 +667,9 @@ private class ActionAllInfo(
     var skipCopyMoveOverItself: Boolean = false,
     var merge: Boolean = false,
     var replace: Boolean = false,
+    var replaceFolder: Boolean = false,
+    var keepNewer: Boolean = false,
+    var keepLarger: Boolean = false,
     var skipMerge: Boolean = false,
     var skipReplace: Boolean = false,
     var skipCopyMoveError: Boolean = false,
@@ -676,7 +678,8 @@ private class ActionAllInfo(
     var skipSetGroupError: Boolean = false,
     var skipSetOwnerError: Boolean = false,
     var skipSetModeError: Boolean = false,
-    var skipSetSeLinuxContextError: Boolean = false
+    var skipSetSeLinuxContextError: Boolean = false,
+    var conflictCount: Int = 0
 )
 
 class ArchiveFileJob(
@@ -801,6 +804,28 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
     )
 }
 
+
+private fun buildActionAllInfo(): ActionAllInfo {
+    val mode = com.sentry.filemanager.settings.Settings.CONFLICT_RESOLUTION_MODE.value
+        ?: FileJobConflictResolutionMode.ASK_ON_FIRST
+    if (mode != FileJobConflictResolutionMode.AUTO) return ActionAllInfo()
+
+    val folderAction = com.sentry.filemanager.settings.Settings.CONFLICT_AUTO_FOLDER_ACTION.value
+        ?: FileJobAutoFolderAction.MERGE
+    val fileAction = com.sentry.filemanager.settings.Settings.CONFLICT_AUTO_FILE_ACTION.value
+        ?: FileJobAutoFileAction.RENAME
+
+    return ActionAllInfo(
+        merge = folderAction == FileJobAutoFolderAction.MERGE,
+        replaceFolder = false, // replace folder never auto — too destructive
+        skipMerge = folderAction == FileJobAutoFolderAction.SKIP,
+        replace = fileAction == FileJobAutoFileAction.OVERWRITE,
+        keepNewer = fileAction == FileJobAutoFileAction.KEEP_NEWER,
+        keepLarger = fileAction == FileJobAutoFileAction.KEEP_LARGER,
+        skipReplace = fileAction == FileJobAutoFileAction.SKIP
+    )
+}
+
 class CopyFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
@@ -813,7 +838,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             }
         )
         val transferInfo = TransferInfo(scanInfo, targetDirectory)
-        val actionAllInfo = ActionAllInfo()
+        val actionAllInfo = buildActionAllInfo()
         // Fire initial event immediately so dialog shows correct total size from the start
         val initialTitle = if (isExtract) "Extracting…" else "Copying…"
         Handler(Looper.getMainLooper()).post {
@@ -831,11 +856,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             FileJobProgressActivity.start(service)
         }
         for (source in sources) {
-            val target = if (source.parent == targetDirectory) {
-                getTargetPathForDuplicate(source)
-            } else {
-                targetDirectory.resolveForeign(getTargetFileName(source))
-            }
+            val target = targetDirectory.resolveForeign(getTargetFileName(source))
             copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
@@ -1218,7 +1239,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         }
         val scanInfo = scan(sourcesToMove, R.plurals.file_job_move_scan_notification_title_format)
         val transferInfo = TransferInfo(scanInfo, targetDirectory)
-        val actionAllInfo = ActionAllInfo()
+        val actionAllInfo = buildActionAllInfo()
         for (source in sourcesToMove) {
             val target = targetDirectory.resolveForeign(source.fileName)
             moveRecursively(source, target, transferInfo, actionAllInfo)
@@ -1367,8 +1388,8 @@ private fun FileJob.copyOrMove(
             else -> throw AssertionError(result.action)
         }
     }
-    if (source.startsWith(target)) {
-        // Don't allow copy/move over the source itself or its ancestors.
+    if (source.startsWith(target) && source != target) {
+        // Don't allow copy/move into an ancestor of itself
         if (actionAllInfo.skipCopyMoveOverItself) {
             transferInfo.skipFile(source)
             postCopyMoveNotification(transferInfo, source, type)
@@ -1407,6 +1428,38 @@ private fun FileJob.copyOrMove(
             else -> throw AssertionError(result.action)
         }
     }
+    // Same path copy — route through conflict dialog so user can rename or skip
+    if (source == target) {
+        val sourceFile = source.loadFileItem()
+        val targetFile = target.loadFileItem()
+        actionAllInfo.conflictCount++
+        val conflictResult = showConflictDialog(sourceFile, targetFile, type, actionAllInfo.conflictCount)
+        return when (conflictResult.action) {
+            FileJobConflictAction.RENAME -> {
+                val newName = conflictResult.name
+                if (newName.isNullOrEmpty()) {
+                    transferInfo.skipFile(source)
+                    postCopyMoveNotification(transferInfo, source, type)
+                    false
+                } else {
+                    val newTarget = target.resolveSibling(newName)
+                    copyOrMove(source, newTarget, type, useCopy, copyAttributes, transferInfo, actionAllInfo)
+                }
+            }
+            FileJobConflictAction.SKIP, FileJobConflictAction.CANCELED -> {
+                transferInfo.skipFile(source)
+                postCopyMoveNotification(transferInfo, source, type)
+                false
+            }
+            FileJobConflictAction.CANCEL -> throw InterruptedIOException()
+            else -> {
+                transferInfo.skipFile(source)
+                postCopyMoveNotification(transferInfo, source, type)
+                false
+            }
+        }
+    }
+
     var target = target
     var replaceExisting = false
     var retry: Boolean
@@ -1444,6 +1497,27 @@ private fun FileJob.copyOrMove(
                 throw e
             }
             val isMerge = sourceIsDirectory && targetIsDirectory
+
+            // Auto-resolve: apply saved all-action if set
+            if (isMerge && actionAllInfo.replaceFolder) {
+                try { target.deleteRecursivelyCompat() } catch (e: IOException) { e.printStackTrace() }
+                replaceExisting = true
+                retry = true
+                continue
+            }
+            if (!isMerge && actionAllInfo.keepNewer) {
+                val srcTime = source.readAttributes(java8.nio.file.attribute.BasicFileAttributes::class.java, java8.nio.file.LinkOption.NOFOLLOW_LINKS).lastModifiedTime().toMillis()
+                val tgtTime = target.readAttributes(java8.nio.file.attribute.BasicFileAttributes::class.java, java8.nio.file.LinkOption.NOFOLLOW_LINKS).lastModifiedTime().toMillis()
+                if (srcTime > tgtTime) { replaceExisting = true; retry = true; continue }
+                else { transferInfo.skipFile(source); postCopyMoveNotification(transferInfo, source, type); return false }
+            }
+            if (!isMerge && actionAllInfo.keepLarger) {
+                val srcSize = source.readAttributes(java8.nio.file.attribute.BasicFileAttributes::class.java, java8.nio.file.LinkOption.NOFOLLOW_LINKS).size()
+                val tgtSize = target.readAttributes(java8.nio.file.attribute.BasicFileAttributes::class.java, java8.nio.file.LinkOption.NOFOLLOW_LINKS).size()
+                if (srcSize > tgtSize) { replaceExisting = true; retry = true; continue }
+                else { transferInfo.skipFile(source); postCopyMoveNotification(transferInfo, source, type); return false }
+            }
+
             if (isMerge && actionAllInfo.merge) {
                 transferInfo.addTransferredFile(target)
                 postCopyMoveNotification(transferInfo, source, type)
@@ -1458,15 +1532,12 @@ private fun FileJob.copyOrMove(
                 postCopyMoveNotification(transferInfo, source, type)
                 return false
             }
-            val result = showConflictDialog(sourceFile, targetFile, type)
+            actionAllInfo.conflictCount++
+            val result = showConflictDialog(sourceFile, targetFile, type, actionAllInfo.conflictCount)
             return when (result.action) {
                 FileJobConflictAction.MERGE_OR_REPLACE -> {
                     if (result.isAll) {
-                        if (isMerge) {
-                            actionAllInfo.merge = true
-                        } else {
-                            actionAllInfo.replace = true
-                        }
+                        if (isMerge) actionAllInfo.merge = true else actionAllInfo.replace = true
                     }
                     if (isMerge) {
                         transferInfo.addTransferredFile(target)
@@ -1478,6 +1549,27 @@ private fun FileJob.copyOrMove(
                         continue
                     }
                 }
+                FileJobConflictAction.REPLACE_FOLDER -> {
+                    if (result.isAll) actionAllInfo.replaceFolder = true
+                    try { target.deleteRecursivelyCompat() } catch (e: IOException) { e.printStackTrace() }
+                    replaceExisting = true
+                    retry = true
+                    continue
+                }
+                FileJobConflictAction.KEEP_NEWER -> {
+                    if (result.isAll) actionAllInfo.keepNewer = true
+                    val srcTime = source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).lastModifiedTime().toMillis()
+                    val tgtTime = target.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).lastModifiedTime().toMillis()
+                    if (srcTime > tgtTime) { replaceExisting = true; retry = true; continue }
+                    else { transferInfo.skipFile(source); postCopyMoveNotification(transferInfo, source, type); false }
+                }
+                FileJobConflictAction.KEEP_LARGER -> {
+                    if (result.isAll) actionAllInfo.keepLarger = true
+                    val srcSize = source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).size()
+                    val tgtSize = target.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).size()
+                    if (srcSize > tgtSize) { replaceExisting = true; retry = true; continue }
+                    else { transferInfo.skipFile(source); postCopyMoveNotification(transferInfo, source, type); false }
+                }
                 FileJobConflictAction.RENAME -> {
                     target = target.resolveSibling(result.name)
                     retry = true
@@ -1485,11 +1577,7 @@ private fun FileJob.copyOrMove(
                 }
                 FileJobConflictAction.SKIP -> {
                     if (result.isAll) {
-                        if (isMerge) {
-                            actionAllInfo.skipMerge = true
-                        } else {
-                            actionAllInfo.skipReplace = true
-                        }
+                        if (isMerge) actionAllInfo.skipMerge = true else actionAllInfo.skipReplace = true
                     }
                     transferInfo.skipFile(source)
                     postCopyMoveNotification(transferInfo, source, type)
