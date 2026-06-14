@@ -138,6 +138,14 @@ private fun initializeCacheCleaner() {
     }
 }
 
-private fun initializeAutomationScheduler() {
+private fun initializePlugins()
+    initializeAutomationScheduler() {
     AutomationScheduler.scheduleAll(application)
+}
+
+private fun initializePlugins() {
+    // Load .sfp plugins from user-chosen folder
+    com.sentry.filemanager.plugin.runtime.PluginRegistry.loadAll(application)
+    // Load APK plugins via PackageManager (ContentProvider discovery)
+    com.sentry.filemanager.plugin.runtime.ApkPluginDiscovery.discover(application)
 }
