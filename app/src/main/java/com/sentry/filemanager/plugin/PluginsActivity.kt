@@ -1,5 +1,7 @@
 package com.sentry.filemanager.plugin
 
+import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.MenuItem
@@ -13,6 +15,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sentry.filemanager.R
 import com.sentry.filemanager.app.AppActivity
+import com.sentry.filemanager.plugin.runtime.PluginRegistry
+import com.sentry.filemanager.plugin.runtime.PluginStorageManager
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -24,11 +28,32 @@ class PluginsActivity : AppActivity() {
 
     private lateinit var recycler: RecyclerView
     private lateinit var emptyView: TextView
+    private lateinit var tvPluginFolder: TextView
     private lateinit var adapter: PluginsAdapter
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri ?: return@registerForActivityResult
         installFromUri(uri)
+    }
+
+    private val folderPicker = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = result.data?.data ?: return@registerForActivityResult
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            val path = uriToPath(uri) ?: uri.path ?: return@registerForActivityResult
+            PluginStorageManager.setPluginFolder(this, path)
+            refreshFolderUI()
+            // Reload sfp plugins from new folder
+            PluginRegistry.unloadAll()
+            PluginRegistry.loadAll(this)
+            loadPlugins()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +66,7 @@ class PluginsActivity : AppActivity() {
 
         recycler = findViewById(R.id.plugins_recycler)
         emptyView = findViewById(R.id.plugins_empty)
+        tvPluginFolder = findViewById(R.id.tv_plugin_folder)
 
         adapter = PluginsAdapter(
             onToggle = { plugin ->
@@ -57,6 +83,11 @@ class PluginsActivity : AppActivity() {
             pickFile.launch("*/*")
         }
 
+        findViewById<View>(R.id.row_plugin_folder).setOnClickListener {
+            folderPicker.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
+        }
+
+        refreshFolderUI()
         loadPlugins()
     }
 
@@ -71,6 +102,11 @@ class PluginsActivity : AppActivity() {
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun refreshFolderUI() {
+        val folder = PluginStorageManager.getPluginFolder(this)
+        tvPluginFolder.text = folder?.absolutePath ?: "Not set — tap to choose"
     }
 
     private fun loadPlugins() {
@@ -164,8 +200,8 @@ class PluginsActivity : AppActivity() {
                             .setMessage("${plugin.name}\n\nInstalled: v$currentVersion\nLatest: v$latestTag\n\nVisit the plugin source to download the update.")
                             .setPositiveButton("Open source") { _, _ ->
                                 if (plugin.manifest.sourceUrl.isNotEmpty()) {
-                                    startActivity(android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
+                                    startActivity(Intent(
+                                        Intent.ACTION_VIEW,
                                         Uri.parse(plugin.manifest.sourceUrl)
                                     ))
                                 }
@@ -180,6 +216,12 @@ class PluginsActivity : AppActivity() {
                 }
             }
         }
+    }
+
+    private fun uriToPath(uri: Uri): String? {
+        val path = uri.path ?: return null
+        val parts = path.split(":")
+        return if (parts.size >= 2) "/storage/emulated/0/${parts.last()}" else null
     }
 
     // ── Adapter ───────────────────────────────────────────────────────────────
@@ -220,18 +262,10 @@ class PluginsActivity : AppActivity() {
                 name.text = plugin.name
                 version.text = "v${plugin.version}"
                 description.text = plugin.manifest.description.ifEmpty { "No description" }
-
-                // Author
-                author.text = if (plugin.manifest.author.isNotEmpty())
-                    "by ${plugin.manifest.author}" else ""
+                author.text = if (plugin.manifest.author.isNotEmpty()) "by ${plugin.manifest.author}" else ""
                 author.visibility = if (plugin.manifest.author.isNotEmpty()) View.VISIBLE else View.GONE
-
-                // Installed date
-                val dateStr = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
-                    .format(Date(plugin.installedAt))
+                val dateStr = SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(plugin.installedAt))
                 installedDate.text = "Installed $dateStr"
-
-                // Status badge
                 if (plugin.enabled) {
                     status.text = "Enabled"
                     status.setTextColor(0xFF16A34A.toInt())
@@ -239,20 +273,12 @@ class PluginsActivity : AppActivity() {
                     status.text = "Disabled"
                     status.setTextColor(0xFF6B7280.toInt())
                 }
-
-                // Toggle button — contextual label
                 btnToggle.text = if (plugin.enabled) "Disable" else "Enable"
-                btnToggle.setTextColor(
-                    if (plugin.enabled) 0xFFDC2626.toInt()
-                    else 0xFF16A34A.toInt()
-                )
+                btnToggle.setTextColor(if (plugin.enabled) 0xFFDC2626.toInt() else 0xFF16A34A.toInt())
                 btnToggle.setOnClickListener { onToggle(plugin) }
                 btnUninstall.setOnClickListener { onUninstall(plugin) }
                 btnUpdate.setOnClickListener { onCheckUpdate(plugin) }
-
-                // Hide update button if no source URL
-                btnUpdate.visibility = if (plugin.manifest.sourceUrl.isNotEmpty())
-                    View.VISIBLE else View.GONE
+                btnUpdate.visibility = if (plugin.manifest.sourceUrl.isNotEmpty()) View.VISIBLE else View.GONE
             }
         }
     }

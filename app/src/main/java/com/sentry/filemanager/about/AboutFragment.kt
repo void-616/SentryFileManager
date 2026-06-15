@@ -7,14 +7,18 @@
 @file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 package com.sentry.filemanager.about
 
-
+import android.app.DownloadManager
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -49,75 +53,135 @@ class AboutFragment : Fragment() {
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
 
-        // Version info — auto from BuildConfig
         binding.versionSummary.text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
 
-        // Source code
         binding.gitHubLayout.setOnClickListener {
             startActivitySafe(GITHUB_URI.createViewIntent())
         }
-
-        // Release notes
         binding.releaseNotesLayout.setOnClickListener {
             startActivitySafe(RELEASE_NOTES_URI.createViewIntent())
         }
-
-        // Check for updates
         binding.checkUpdatesLayout.setOnClickListener {
             checkForUpdates()
         }
-
-        // Change log
         binding.changelogLayout.setOnClickListener {
             startActivitySafe(CHANGELOG_URI.createViewIntent())
         }
-
-        // Contact via Telegram
         binding.telegramLayout.setOnClickListener {
             startActivitySafe(TELEGRAM_URI.createViewIntent())
         }
-
-        // Licenses
         binding.licensesLayout.setOnClickListener {
             LicensesDialogFragment.show(this)
         }
-
-        // About Sentry File Manager — opens promo screen
         binding.aboutSentryLayout.setOnClickListener {
             startActivity(SentryAboutActivity.createIntent(requireContext()))
         }
     }
 
     private fun checkForUpdates() {
-        val checkingToast = Toast.makeText(requireContext(), "Checking for updates...", Toast.LENGTH_SHORT)
-        checkingToast.show()
+        Toast.makeText(requireContext(), "Checking for updates…", Toast.LENGTH_SHORT).show()
 
         lifecycleScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
                     val json = URL(GITHUB_API_RELEASES).readText()
-                    val latest = JSONObject(json)
-                    val latestTag = latest.getString("tag_name").trimStart('v')
-                    val currentVersion = BuildConfig.VERSION_NAME
-                    Pair(latestTag, currentVersion)
+                    val release = JSONObject(json)
+                    val latestTag = release.getString("tag_name").trimStart('v')
+                    val body = release.optString("body", "No release notes available.")
+                    val assets = release.optJSONArray("assets")
+                    var apkUrl: String? = null
+                    if (assets != null) {
+                        for (i in 0 until assets.length()) {
+                            val asset = assets.getJSONObject(i)
+                            val name = asset.getString("name")
+                            if (name.endsWith(".apk", ignoreCase = true)) {
+                                apkUrl = asset.getString("browser_download_url")
+                                break
+                            }
+                        }
+                    }
+                    Triple(latestTag, body, apkUrl)
                 }
 
-                val (latestVersion, currentVersion) = result
-                if (latestVersion != currentVersion) {
-                    androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Update Available")
-                        .setMessage("New version v$latestVersion is available.\nYou are on v$currentVersion.")
-                        .setPositiveButton("Download") { _, _ ->
-                            startActivitySafe(RELEASE_NOTES_URI.createViewIntent())
-                        }
-                        .setNegativeButton("Later", null)
-                        .show()
-                } else {
-                    Toast.makeText(requireContext(), "You're on the latest version (v$currentVersion)", Toast.LENGTH_LONG).show()
+                val (latestVersion, releaseNotes, apkUrl) = result
+                val currentVersion = BuildConfig.VERSION_NAME
+
+                if (latestVersion == currentVersion) {
+                    Toast.makeText(
+                        requireContext(),
+                        "You're on the latest version (v$currentVersion)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@launch
                 }
+
+                showUpdateDialog(latestVersion, currentVersion, releaseNotes, apkUrl)
+
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Could not check for updates. Check your connection.", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Could not check for updates. Check your connection.",
+                    Toast.LENGTH_LONG
+                ).show()
             }
+        }
+    }
+
+    private fun showUpdateDialog(
+        latestVersion: String,
+        currentVersion: String,
+        releaseNotes: String,
+        apkUrl: String?
+    ) {
+        val ctx = requireContext()
+
+        // Build dialog content view
+        val container = LayoutInflater.from(ctx)
+            .inflate(R.layout.dialog_update, null, false)
+
+        container.findViewById<TextView>(R.id.tv_update_version).text =
+            "v$latestVersion is available  ·  you have v$currentVersion"
+
+        container.findViewById<TextView>(R.id.tv_release_notes).text =
+            releaseNotes.trim()
+
+        val dialog = AlertDialog.Builder(ctx)
+            .setView(container)
+            .setPositiveButton(if (apkUrl != null) "Update now" else "View release") { _, _ ->
+                if (apkUrl != null) {
+                    downloadApk(apkUrl, latestVersion)
+                } else {
+                    startActivitySafe(RELEASE_NOTES_URI.createViewIntent())
+                }
+            }
+            .setNegativeButton("Later", null)
+            .create()
+
+        dialog.show()
+    }
+
+    private fun downloadApk(apkUrl: String, version: String) {
+        try {
+            val dm = requireContext().getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val fileName = "SentryFileManager-v$version.apk"
+            val request = DownloadManager.Request(Uri.parse(apkUrl)).apply {
+                setTitle("SentryFM v$version")
+                setDescription("Downloading update…")
+                setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                setMimeType("application/vnd.android.package-archive")
+            }
+            dm.enqueue(request)
+            Toast.makeText(
+                requireContext(),
+                "Downloading update to Downloads/$fileName",
+                Toast.LENGTH_LONG
+            ).show()
+        } catch (e: Exception) {
+            // Fallback to browser if download manager fails
+            startActivitySafe(RELEASE_NOTES_URI.createViewIntent())
         }
     }
 
@@ -126,6 +190,7 @@ class AboutFragment : Fragment() {
         private val RELEASE_NOTES_URI = Uri.parse("https://github.com/void-616/SentryFileManager/releases")
         private val CHANGELOG_URI = Uri.parse("https://github.com/void-616/SentryFileManager/commits/master")
         private val TELEGRAM_URI = Uri.parse("https://t.me/SentryFileManager")
-        private const val GITHUB_API_RELEASES = "https://api.github.com/repos/void-616/SentryFileManager/releases/latest"
+        private const val GITHUB_API_RELEASES =
+            "https://api.github.com/repos/void-616/SentryFileManager/releases/latest"
     }
 }

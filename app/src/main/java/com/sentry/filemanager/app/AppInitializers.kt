@@ -37,6 +37,7 @@ import com.sentry.filemanager.provider.webdav.client.Client as WebDavClient
 val appInitializers = listOf(
     ::initializeCrashLogger,
     ::initializeCacheCleaner,
+    ::initializePlugins,
     ::initializeAutomationScheduler,
     ::disableHiddenApiChecks,
     ::initializeWebViewDebugging,
@@ -72,8 +73,6 @@ private fun initializeWebViewDebugging() {
 }
 
 private fun initializeFileSystemProviders() {
-    // Always install providers — required before any FileSystemProvider usage.
-    // Only skip the network/SMB init and storage scan when permission not granted.
     installFileSystemProviders()
 }
 
@@ -85,7 +84,6 @@ fun initializeFileSystemProvidersIfNeeded() {
 private fun installFileSystemProviders() {
     FileSystemProviders.install()
     FileSystemProviders.overflowWatchEvents = true
-    // SingletonContext.init() calls NameServiceClientImpl.initCache() which connects to network.
     AsyncTask.THREAD_POOL_EXECUTOR.execute {
         SingletonContext.init(
             Properties().apply {
@@ -134,18 +132,18 @@ private fun initializeCrashLogger() {
 private fun initializeCacheCleaner() {
     val result = CacheCleanerManager.cleanAll(application)
     if (result.filesDeleted > 0) {
-        android.util.Log.i("CacheCleaner", "Cleaned \${result.filesDeleted} file(s), freed \${CacheCleanerManager.formatSize(result.bytesFreed)}")
+        android.util.Log.i(
+            "CacheCleaner",
+            "Cleaned ${result.filesDeleted} file(s), freed ${CacheCleanerManager.formatSize(result.bytesFreed)}"
+        )
     }
 }
 
-private fun initializePlugins()
-    initializeAutomationScheduler() {
+private fun initializeAutomationScheduler() {
     AutomationScheduler.scheduleAll(application)
 }
 
 private fun initializePlugins() {
-    // Load .sfp plugins from user-chosen folder
     com.sentry.filemanager.plugin.runtime.PluginRegistry.loadAll(application)
-    // Load APK plugins via PackageManager (ContentProvider discovery)
     com.sentry.filemanager.plugin.runtime.ApkPluginDiscovery.discover(application)
 }

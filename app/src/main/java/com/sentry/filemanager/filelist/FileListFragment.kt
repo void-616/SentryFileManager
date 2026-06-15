@@ -139,6 +139,8 @@ import com.sentry.filemanager.util.valueCompat
 import com.sentry.filemanager.util.viewModels
 import com.sentry.filemanager.util.withChooser
 import com.sentry.filemanager.viewer.image.ImageViewerActivity
+import com.sentry.filemanager.plugin.runtime.PluginRegistry
+import com.sentry.filemanager.plugin.api.PluginCapability
 import kotlin.math.roundToInt
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
@@ -263,8 +265,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 R.id.action_create_file -> showCreateFileDialog()
                 R.id.action_create_directory -> showCreateDirectoryDialog()
             }
-            // Returning false causes the speed dial to close without animation.
-            //return false
             binding.speedDialView.close()
             true
         }
@@ -357,9 +357,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             binding.breadcrumbLayout.setData(it)
         }
         viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }
-        // Live data only calls observeForever() on its sources when it is active, so we have to
-        // make view type live data active first (so that it can load its initial value) before we
-        // register another observer that needs to get the view type.
         if (binding.persistentDrawerLayout != null) {
             Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.observe(viewLifecycleOwner) {
                 onPersistentDrawerOpenChanged(it)
@@ -400,14 +397,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun setUpSearchView() {
         val searchView = menuBinding.searchItem.actionView as FixQueryChangeSearchView
-        // MenuItem.OnActionExpandListener.onMenuItemActionExpand() is called before SearchView
-        // resets the query.
         searchView.setOnSearchClickListener {
             viewModel.isSearchViewExpanded = true
             searchView.setQuery(viewModel.searchViewQuery, false)
             debouncedSearchRunnable()
         }
-        // SearchView.OnCloseListener.onClose() is not always called.
         menuBinding.searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
             override fun onMenuItemActionExpand(item: MenuItem): Boolean = true
 
@@ -537,7 +531,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 copyPath()
                 true
             }
-                        R.id.action_advanced_search -> {
+            R.id.action_advanced_search -> {
                 openAdvancedSearch()
                 true
             }
@@ -625,7 +619,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (files != null) {
             updateAdapterFileList()
         } else {
-            // This resets animation as well.
             adapter.clear()
         }
         if (stateful is Success) {
@@ -777,9 +770,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
-
     private val advancedSearchLauncher = registerForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+        ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             @Suppress("DEPRECATION")
@@ -983,6 +975,20 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_select_all -> {
                 selectAllFiles()
+                true
+            }
+            R.id.action_analyse -> {
+                val paths = viewModel.selectedFiles.map { it.path.toString() }
+                val plugins = PluginRegistry.getByCapability(PluginCapability.REGISTER_MENU_ITEMS)
+                if (plugins.isEmpty()) {
+                    showToast("No analyser plugin installed")
+                } else {
+                    plugins.forEach { plugin ->
+                        plugin.context.menu.getMenuItems()
+                            .firstOrNull()
+                            ?.onSelected(paths)
+                    }
+                }
                 true
             }
             else -> false
@@ -1273,7 +1279,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (!path.isArchivePath) path.fileProviderUri else null
         } else {
-            // PackageInstaller only supports file URI before N.
             if (path.isLinuxPath) Uri.fromFile(path.toFile()) else null
         }
         if (uri != null) {
@@ -1297,7 +1302,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (path.isArchivePath) {
             FileJobService.open(path, mimeType, withChooser, requireContext())
         } else {
-            // Try to resolve DocumentPath to real Linux path for direct fast access
             val resolvedUri = if (path.isDocumentPath) {
                 resolveDocumentPathToLinuxUri(path)
             } else null
@@ -1340,25 +1344,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val docPath = path as? com.sentry.filemanager.provider.document.DocumentPath
                 ?: return null
             val treeUri = docPath.treeUri
-
-            // Find matching DocumentTree storage with a linux path
             val storages = com.sentry.filemanager.settings.Settings.STORAGES.value ?: return null
             val docTree = storages
                 .filterIsInstance<com.sentry.filemanager.storage.DocumentTree>()
                 .firstOrNull { it.uri.value == treeUri }
                 ?: return null
-
             val linuxBase = docTree.linuxPath ?: return null
-
-            // Reconstruct full linux path: base + relative path from document tree root
             val relativePath = path.toString().trimStart('/')
-            val fullPath = if (relativePath.isEmpty()) linuxBase
-                          else "$linuxBase/$relativePath"
-
+            val fullPath = if (relativePath.isEmpty()) linuxBase else "$linuxBase/$relativePath"
             val file = java.io.File(fullPath)
             if (!file.exists() || !file.canRead()) return null
-
-            // Convert real linux path through our FileProvider for safe URI
             val linuxPath = java8.nio.file.Paths.get(file.absolutePath)
             linuxPath.fileProviderUri
         } catch (e: Exception) {
@@ -1371,7 +1366,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             return
         }
         var paths = mutableListOf<Path>()
-        // We need the ordered list from our adapter instead of the list from FileListLiveData.
         for (index in 0..<adapter.itemCount) {
             val file = adapter.getItem(index)
             val filePath = file.path
@@ -1383,7 +1377,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (position == -1) {
             return
         }
-        // HACK: Don't send too many paths to avoid TransactionTooLargeException.
         if (paths.size > IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX) {
             val start = (position - IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX / 2)
                 .coerceIn(0, paths.size - IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX)
@@ -1442,8 +1435,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun shareFiles(paths: List<Path>, mimeTypes: List<MimeType>) {
         val uris = paths.map { it.fileProviderUri }
-        val intent = uris.createSendStreamIntent(mimeTypes)
-            .withChooser()
+        val intent = uris.createSendStreamIntent(mimeTypes).withChooser()
         startActivitySafe(intent)
     }
 
@@ -1573,8 +1565,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             requestAllFilesAccess()
         } else {
             viewModel.isStorageAccessRequested = false
-            // This isn't an onActivityResult() callback so it's not delivered before calling
-            // onResume(), and we need to do this manually.
             ensureNotificationPermission()
         }
     }
@@ -1824,5 +1814,4 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     fun getDualPaneCurrentPath(): java8.nio.file.Path? = viewModel.currentPath
     fun addToDualPanePasteState(copy: Boolean) = viewModel.addToPasteState(copy, viewModel.pasteState.files)
     fun pasteFilesTo(targetDirectory: java8.nio.file.Path) = pasteFiles(targetDirectory)
-
 }

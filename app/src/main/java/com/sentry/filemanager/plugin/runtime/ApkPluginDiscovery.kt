@@ -2,8 +2,12 @@ package com.sentry.filemanager.plugin.runtime
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.database.Cursor
-import android.net.Uri
+import com.sentry.filemanager.plugin.api.PluginCapability
+import com.sentry.filemanager.plugin.api.PluginManifest
+import com.sentry.filemanager.plugin.api.SentryPlugin
+import com.sentry.filemanager.plugin.api.PluginContext
+import dalvik.system.DexClassLoader
+import java.io.File
 
 object ApkPluginDiscovery {
 
@@ -31,31 +35,40 @@ object ApkPluginDiscovery {
                 val isolation = meta.getString(META_ISOLATION) ?: "SANDBOXED"
 
                 val caps = capsRaw.split(",")
-                    .mapNotNull { runCatching {
-                        com.sentry.filemanager.plugin.api.PluginCapability.valueOf(it.trim().uppercase())
-                    }.getOrNull() }
+                    .mapNotNull { runCatching { PluginCapability.valueOf(it.trim().uppercase()) }.getOrNull() }
                     .toSet()
 
-                val manifest = com.sentry.filemanager.plugin.api.PluginManifest(
+                val manifest = PluginManifest(
                     id = id, name = name, version = version, entryPoint = entry,
-                    isolation = com.sentry.filemanager.plugin.api.PluginManifest.IsolationLevel
-                        .valueOf(isolation.uppercase()),
+                    isolation = PluginManifest.IsolationLevel.valueOf(isolation.uppercase()),
                     capabilities = caps
                 )
 
-                // Load the plugin's APK dex directly
                 val appInfo = pm.getApplicationInfo(info.packageName, 0)
-                val apkPath = appInfo.sourceDir
-                val optDir = java.io.File(context.codeCacheDir, "plugin_dex/$id").also { it.mkdirs() }
-                val classLoader = dalvik.system.DexClassLoader(
-                    apkPath, optDir.absolutePath, null, context.classLoader
+
+                // Include split APKs in dex path
+                val dexPaths = mutableListOf(appInfo.sourceDir)
+                appInfo.splitSourceDirs?.let { dexPaths.addAll(it) }
+                val dexPathString = dexPaths.joinToString(File.pathSeparator)
+
+                val optDir = File(context.codeCacheDir, "plugin_dex/$id").also { it.mkdirs() }
+
+                // IMPORTANT: Use context.classLoader as parent so SentryPlugin
+                // resolves to the SAME class as in the main app — avoiding ClassCastException
+                val classLoader = DexClassLoader(
+                    dexPathString,
+                    optDir.absolutePath,
+                    appInfo.nativeLibraryDir,
+                    context.classLoader  // parent = main app classloader
                 )
+
+                // Load and instantiate — cast works because parent classloader
+                // provides SentryPlugin from main app, not plugin-api stub
                 val clazz = classLoader.loadClass(entry)
-                val instance = clazz.getDeclaredConstructor().newInstance()
-                    as com.sentry.filemanager.plugin.api.SentryPlugin
+                val instance = clazz.getDeclaredConstructor().newInstance() as SentryPlugin
 
                 val gate = PluginCapabilityGate(manifest)
-                val pluginContext = com.sentry.filemanager.plugin.api.PluginContext(
+                val pluginContext = PluginContext(
                     appContext = context.applicationContext,
                     manifest = manifest,
                     files = GatedFileBridge(gate, DefaultFileBridge(context)),
@@ -65,12 +78,14 @@ object ApkPluginDiscovery {
                 instance.context = pluginContext
                 instance.onAttach()
 
-                PluginRegistry.registerExternal(manifest.id,
-                    PluginLoader.LoadedPlugin(manifest, instance,
-                        classLoader as dalvik.system.DexClassLoader))
+                PluginRegistry.registerExternal(
+                    manifest.id,
+                    PluginLoader.LoadedPlugin(manifest, instance, classLoader)
+                )
+                android.util.Log.i("ApkPluginDiscovery", "Successfully loaded: $id")
 
             }.onFailure {
-                android.util.Log.e("ApkPluginDiscovery", "Failed to load APK plugin from ${info.packageName}: ${it.message}")
+                android.util.Log.e("ApkPluginDiscovery", "Failed to load APK plugin from ${info.packageName}: ${it.message}\n${it.stackTraceToString()}")
             }
         }
     }
