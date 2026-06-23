@@ -105,7 +105,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sentry File Manager is a modern, privacy-focused, open-source file manager with a powerful feature set including tabs, automation, terminal integration and a plugin system."
+                android:text="Sentry File Manager is a modern, privacy-focused, open-source file manager with a powerful feature set including tabs, automation, terminal integration and more."
                 android:textSize="13sp"
                 android:textColor="#CCCCCC"
                 android:layout_marginTop="8dp"

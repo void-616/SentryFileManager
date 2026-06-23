@@ -118,9 +118,10 @@ class FileJobService : Service() {
             format: Int,
             filter: Int,
             password: String?,
-            context: Context
+            context: Context,
+            compressionLevel: Int = -1
         ) {
-            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
+            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password, compressionLevel), context)
         }
 
         fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {

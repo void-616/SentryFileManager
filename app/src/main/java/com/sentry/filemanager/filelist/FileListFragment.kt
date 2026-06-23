@@ -139,8 +139,6 @@ import com.sentry.filemanager.util.valueCompat
 import com.sentry.filemanager.util.viewModels
 import com.sentry.filemanager.util.withChooser
 import com.sentry.filemanager.viewer.image.ImageViewerActivity
-import com.sentry.filemanager.plugin.runtime.PluginRegistry
-import com.sentry.filemanager.plugin.api.PluginCapability
 import kotlin.math.roundToInt
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
@@ -977,20 +975,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 selectAllFiles()
                 true
             }
-            R.id.action_analyse -> {
-                val paths = viewModel.selectedFiles.map { it.path.toString() }
-                val plugins = PluginRegistry.getByCapability(PluginCapability.REGISTER_MENU_ITEMS)
-                if (plugins.isEmpty()) {
-                    showToast("No analyser plugin installed")
-                } else {
-                    plugins.forEach { plugin ->
-                        plugin.context.menu.getMenuItems()
-                            .firstOrNull()
-                            ?.onSelected(paths)
-                    }
-                }
-                true
-            }
+
             else -> false
         }
 
@@ -1048,9 +1033,21 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         filter: Int,
         password: String?
     ) {
+        archive(files, name, format, filter, password, -1)
+    }
+
+    fun archive(
+        files: FileItemSet,
+        name: String,
+        format: Int,
+        filter: Int,
+        password: String?,
+        compressionLevel: Int
+    ) {
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archive(
-            makePathListForJob(files), archiveFile, format, filter, password, requireContext()
+            makePathListForJob(files), archiveFile, format, filter, password, requireContext(),
+            compressionLevel
         )
         viewModel.selectFiles(files, false)
     }

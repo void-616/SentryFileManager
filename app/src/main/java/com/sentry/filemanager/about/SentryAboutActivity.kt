@@ -25,7 +25,7 @@ class SentryAboutActivity : AppActivity() {
         val features = listOf(
             Triple("🛡️", "Secure & Private", "Your files stay on your device. No tracking. No ads."),
             Triple("⚡", "Fast & Efficient", "Optimized performance for every operation."),
-            Triple("🧩", "Extensible", "Powerful plugin architecture for endless possibilities."),
+
             Triple(">_", "Advanced", "Tabs, automation, terminal and more for power users."),
             Triple("<>", "Open Source", "Built with transparency and community in mind.")
         )

@@ -17,7 +17,7 @@ object RuleActionExecutor {
                 else ActionResult(false, "Delete failed")
             ActionType.RENAME -> renameFile(file, action.parameter)
             ActionType.COMPRESS_ZIP -> compressToZip(file, action.targetPath)
-            ActionType.EXTRACT -> ActionResult(false, "Extract requires Archive plugin")
+            ActionType.EXTRACT -> ActionResult(false, "Extract not supported")
             ActionType.SHELL_COMMAND -> runShell(action.parameter, file)
         }
     } catch (e: Exception) { ActionResult(false, e.message ?: "Unknown error") }

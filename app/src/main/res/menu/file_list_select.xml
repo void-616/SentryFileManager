@@ -46,11 +46,7 @@
         android:title="@string/share"
         app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_analyse"
-        android:orderInCategory="100"
-        android:title="Analyse"
-        app:showAsAction="never" />
+
 
     <item
         android:id="@+id/action_select_all"

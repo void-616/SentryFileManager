@@ -37,7 +37,6 @@ import com.sentry.filemanager.provider.webdav.client.Client as WebDavClient
 val appInitializers = listOf(
     ::initializeCrashLogger,
     ::initializeCacheCleaner,
-    ::initializePlugins,
     ::initializeAutomationScheduler,
     ::disableHiddenApiChecks,
     ::initializeWebViewDebugging,
@@ -143,7 +142,4 @@ private fun initializeAutomationScheduler() {
     AutomationScheduler.scheduleAll(application)
 }
 
-private fun initializePlugins() {
-    com.sentry.filemanager.plugin.runtime.PluginRegistry.loadAll(application)
-    com.sentry.filemanager.plugin.runtime.ApkPluginDiscovery.discover(application)
-}
+

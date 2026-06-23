@@ -62,11 +62,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                 true
             }
 
-        preferenceScreen.findPreference<androidx.preference.Preference>("sentry_plugins")
-            ?.setOnPreferenceClickListener {
-                startActivity(Intent(requireContext(), com.sentry.filemanager.plugin.PluginsActivity::class.java))
-                true
-            }
+
 
         // Conflict resolution — enable sub-prefs only when AUTO mode is selected
         val conflictModePref = preferenceScreen.findPreference<rikka.preference.SimpleMenuPreference>(
