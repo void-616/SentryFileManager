@@ -60,9 +60,6 @@ A modern, privacy-focused, open-source Android file manager built for power user
 - Create rules to automate file operations
 - Trigger actions based on file events
 
-### 🔌 Plugins
-- Extensible plugin system for additional functionality
-
 ### 🎨 Theming
 - 20+ theme colors to choose from
 - Night mode with optional true black
