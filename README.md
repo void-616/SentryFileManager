@@ -114,7 +114,7 @@ Contributions are welcome. Please open an issue first to discuss what you would 
 
 Sentry File Manager is based on [MaterialFiles](https://github.com/zhanghai/MaterialFiles) by [Hai Zhang](https://github.com/zhanghai), which is licensed under the GNU General Public License v3.0.
 
-Additional features including tabs, terminal integration, automation, advanced search, crash logging, plugin system, and more have been built on top of the original project.
+Additional features including tabs, terminal integration, automation, advanced search, crash logging, and more have been built on top of the original project.
 
 ---
 
