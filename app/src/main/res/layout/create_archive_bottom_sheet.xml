@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Drag handle -->
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/badge_background_18dp"
+            android:backgroundTint="?colorControlNormal" />
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Create Archive"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="?android:textColorPrimary"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="?android:textColorSecondary"
+                android:lineSpacingMultiplier="1.4" />
+
+        </LinearLayout>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?android:attr/listDivider" />
+
+        <!-- Archive name -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ARCHIVE NAME"
+            android:textSize="11sp"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="?android:textColorSecondary"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/nameLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            app:expandedHintEnabled="false">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/nameEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:maxLines="1"
+                android:importantForAutofill="no" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Format section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="FORMAT"
+            android:textSize="11sp"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="?android:textColorSecondary"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp" />
+
+        <RadioGroup
+            android:id="@+id/formatGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/conflict_card_background">
+
+            <RadioButton
+                android:id="@+id/fmtZip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="ZIP"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/fmt7z"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="7Z"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/fmtTar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="TAR"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/fmtTarGz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="TAR.GZ"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/fmtTarBz2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="TAR.BZ2"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/fmtTarXz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="TAR.XZ"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/fmtTarZst"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="TAR.ZST"
+                android:textSize="13sp" />
+
+        </RadioGroup>
+
+        <!-- Format description -->
+        <TextView
+            android:id="@+id/tvFormatDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="2dp"
+            android:textSize="12sp"
+            android:textColor="?attr/colorPrimary"
+            android:lineSpacingMultiplier="1.3" />
+
+        <!-- Compression level -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="COMPRESSION LEVEL"
+            android:textSize="11sp"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="?android:textColorSecondary"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp" />
+
+        <RadioGroup
+            android:id="@+id/levelGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/conflict_card_background">
+
+            <RadioButton
+                android:id="@+id/lvlStore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Store"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/lvlFast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Fast"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/lvlNormal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Normal"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/lvlMaximum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Maximum"
+                android:textSize="13sp" />
+
+            <View android:layout_width="match_parent" android:layout_height="0.5dp"
+                android:background="?android:attr/listDivider" android:layout_marginStart="16dp" />
+
+            <RadioButton
+                android:id="@+id/lvlUltra"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="Ultra"
+                android:textSize="13sp" />
+
+        </RadioGroup>
+
+        <!-- Level description -->
+        <TextView
+            android:id="@+id/tvLevelDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="2dp"
+            android:textSize="12sp"
+            android:textColor="?attr/colorPrimary"
+            android:lineSpacingMultiplier="1.3" />
+
+        <!-- Password -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PASSWORD (OPTIONAL)"
+            android:textSize="11sp"
+            android:textAllCaps="true"
+            android:letterSpacing="0.06"
+            android:textColor="?android:textColorSecondary"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp"
+            android:id="@+id/tvPasswordLabel" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/passwordLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            app:expandedHintEnabled="false"
+            app:endIconMode="password_toggle">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/passwordEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Leave empty for no password"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:importantForAutofill="no" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp"
+            android:gravity="end">
+
+            <Button
+                android:id="@+id/btnCancel"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@android:string/cancel"
+                android:textSize="14sp"
+                android:textColor="#CC3333" />
+
+            <Button
+                android:id="@+id/btnCreate"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Create"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

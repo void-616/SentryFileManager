@@ -144,6 +144,7 @@ import kotlin.math.roundToInt
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
+    com.sentry.filemanager.filelist.archive.CreateArchiveBottomSheet.Listener,
     RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
     CreateDirectoryDialogFragment.Listener, NavigateToPathDialogFragment.Listener,
     NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
@@ -1023,7 +1024,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun showCreateArchiveDialog(files: FileItemSet) {
-        CreateArchiveDialogFragment.show(files, this)
+        com.sentry.filemanager.filelist.archive.CreateArchiveBottomSheet.show(files, this)
     }
 
     override fun archive(
@@ -1036,7 +1037,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         archive(files, name, format, filter, password, -1)
     }
 
-    fun archive(
+    override fun archive(
         files: FileItemSet,
         name: String,
         format: Int,

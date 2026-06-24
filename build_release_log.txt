@@ -1,4 +1,3 @@
-Starting a Gradle Daemon, 1 stopped Daemon could not be reused, use --status for details
 > Task :dav4jvm:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :dav4jvm:compileKotlin UP-TO-DATE
 > Task :dav4jvm:compileJava NO-SOURCE
@@ -31,29 +30,29 @@ Starting a Gradle Daemon, 1 stopped Daemon could not be reused, use --status for
 > Task :terminal-emulator:copyReleaseJniLibsProjectOnly UP-TO-DATE
 > Task :terminal-emulator:prepareReleaseArtProfile UP-TO-DATE
 > Task :terminal-emulator:generateReleaseResources UP-TO-DATE
-> Task :app:mergeReleaseArtProfile
 > Task :terminal-emulator:packageReleaseResources UP-TO-DATE
-> Task :app:mergeReleaseNativeLibs
 > Task :terminal-emulator:processReleaseNavigationResources UP-TO-DATE
 > Task :terminal-emulator:parseReleaseLocalResources UP-TO-DATE
+> Task :app:mergeReleaseArtProfile
 > Task :terminal-emulator:generateReleaseRFile UP-TO-DATE
 > Task :terminal-emulator:compileReleaseKotlin NO-SOURCE
 > Task :terminal-emulator:javaPreCompileRelease UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs
 > Task :terminal-emulator:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :terminal-emulator:mergeReleaseGeneratedProguardFiles UP-TO-DATE
 > Task :terminal-emulator:exportReleaseConsumerProguardFiles UP-TO-DATE
-> Task :app:expandReleaseL8ArtProfileWildcards
 > Task :app:stripReleaseDebugSymbols
-> Task :app:checkReleaseDuplicateClasses
-> Task :app:extractReleaseNativeSymbolTables
-> Task :app:mergeReleaseNativeDebugMetadata
 > Task :app:dataBindingMergeDependencyArtifactsRelease
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:expandReleaseL8ArtProfileWildcards
 > Task :app:generateReleaseResValues
 > Task :app:extractReleaseSupportedLocales
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:mapReleaseSourceSetPaths
 > Task :terminal-emulator:extractReleaseSupportedLocales UP-TO-DATE
 > Task :app:generateReleaseResources
 > Task :app:generateReleaseLocaleConfig
+> Task :app:mergeReleaseNativeDebugMetadata
 > Task :app:processReleaseNavigationResources
 > Task :app:compileReleaseAidl
 > Task :app:mergeReleaseResources
@@ -65,8 +64,8 @@ Starting a Gradle Daemon, 1 stopped Daemon could not be reused, use --status for
 > Task :app:compileReleaseNavigationResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
-> Task :terminal-emulator:extractDeepLinksRelease UP-TO-DATE
 > Task :app:checkReleaseAarMetadata
+> Task :terminal-emulator:extractDeepLinksRelease UP-TO-DATE
 > Task :terminal-emulator:processReleaseManifest UP-TO-DATE
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
@@ -112,28 +111,24 @@ Starting a Gradle Daemon, 1 stopped Daemon could not be reused, use --status for
 > Task :terminal-emulator:assembleRelease UP-TO-DATE
 > Task :app:processReleaseManifestForPackage
 > Task :app:processReleaseResources
-> Task :app:compileReleaseKotlin
-w: file:///home/sentry/SentryFileManager/app/src/main/java/com/sentry/filemanager/filejob/FileJobConflictDialogActivity.kt:33:60 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
 
-> Task :app:compileReleaseJavaWithJavac
-> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
-> Task :app:processReleaseJavaRes
-> Task :app:generateReleaseLintVitalReportModel
-> Task :app:expandReleaseArtProfileWildcards
-> Task :app:mergeReleaseJavaResource
-> Task :app:lintVitalAnalyzeRelease
-> Task :app:minifyReleaseWithR8
-> Task :app:convertShrunkResourcesToBinaryRelease
-> Task :app:optimizeReleaseResources
-> Task :app:l8DexDesugarLibRelease
-> Task :app:compileReleaseArtProfile
-> Task :app:lintVitalReportRelease
-> Task :app:lintVitalRelease
-> Task :app:packageRelease
-> Task :app:createReleaseApkListingFileRedirect
-> Task :app:assembleRelease
+> Task :app:compileReleaseKotlin FAILED
+e: file:///home/sentry/SentryFileManager/app/src/main/java/com/sentry/filemanager/filelist/archive/CreateArchiveBottomSheet.kt:82:78 Unresolved reference 'colorPrimary'.
 
 [Incubating] Problems report is available at: file:///home/sentry/SentryFileManager/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileReleaseKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -141,6 +136,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 10m 26s
-117 actionable tasks: 72 executed, 45 up-to-date
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.3.1/userguide/configuration_cache_enabling.html
+BUILD FAILED in 18s
+101 actionable tasks: 57 executed, 44 up-to-date
