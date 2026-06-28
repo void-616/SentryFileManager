@@ -769,6 +769,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    override fun openInTerminal(file: FileItem) {
+        runCatching {
+            val filePath = file.path.toFile().absolutePath
+            Terminal.open(filePath, requireContext())
+        }
+    }
+
     private val advancedSearchLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->

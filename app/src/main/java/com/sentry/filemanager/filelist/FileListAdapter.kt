@@ -338,6 +338,7 @@ class FileListAdapter(
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
             menu.findItem(R.id.action_add_to_cleaner).isVisible = isDirectory
+        menu.findItem(R.id.action_open_terminal).isVisible = isDirectory && !isArchivePath
         holder.popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_open_with -> {
@@ -386,6 +387,10 @@ class FileListAdapter(
                 }
                 R.id.action_properties -> {
                     listener.showPropertiesDialog(file)
+                    true
+                }
+                R.id.action_open_terminal -> {
+                    listener.openInTerminal(file)
                     true
                 }
                 R.id.action_add_to_cleaner -> {
@@ -498,5 +503,6 @@ class FileListAdapter(
         fun addBookmark(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
+        fun openInTerminal(file: FileItem)
     }
 }
