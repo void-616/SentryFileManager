@@ -100,29 +100,6 @@
                 android:text="/ 0 B" />
         </LinearLayout>
 
-        <!-- Expand/collapse log toggle -->
-        <TextView
-            android:id="@+id/toggleLogText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="4dp"
-            android:textSize="14sp"
-            android:textColor="?colorPrimary"
-            android:text="▶ Show details"
-            android:padding="6dp"
-            android:background="?selectableItemBackground" />
-
-        <!-- Log list (hidden by default) -->
-        <ListView
-            android:id="@+id/logList"
-            android:layout_width="match_parent"
-            android:layout_height="150dp"
-            android:visibility="gone"
-            android:divider="?dividerHorizontal"
-            android:dividerHeight="0.5dp"
-            android:scrollbars="vertical" />
-
 
         <!-- Conflict section (shown when duplicate found) -->
         <LinearLayout

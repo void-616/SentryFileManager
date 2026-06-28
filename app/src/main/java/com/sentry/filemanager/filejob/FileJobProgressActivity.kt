@@ -30,8 +30,6 @@ class FileJobProgressActivity : AppActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var transferredSizeText: TextView
     private lateinit var totalSizeText: TextView
-    private lateinit var toggleLogText: TextView
-    private lateinit var logList: ListView
     private lateinit var cancelButton: Button
     private lateinit var hideButton: Button
 
@@ -52,12 +50,8 @@ class FileJobProgressActivity : AppActivity() {
     private lateinit var conflictSkipBtn: Button
     private lateinit var conflictConfirmBtn: Button
 
-    private val logAdapter by lazy {
-        ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, mutableListOf())
-    }
 
     private var jobId: Int = -1
-    private var logExpanded = false
     private var currentConflictEvent: FileJobConflictEvent? = null
     private var originalTargetFileName: String = ""
     private var conflictRenameOptionId: Int = -1
@@ -73,8 +67,6 @@ class FileJobProgressActivity : AppActivity() {
         progressBar = findViewById(R.id.progressBar)
         transferredSizeText = findViewById(R.id.transferredSizeText)
         totalSizeText = findViewById(R.id.totalSizeText)
-        toggleLogText = findViewById(R.id.toggleLogText)
-        logList = findViewById(R.id.logList)
         cancelButton = findViewById(R.id.cancelButton)
         hideButton = findViewById(R.id.hideButton)
 
@@ -93,14 +85,6 @@ class FileJobProgressActivity : AppActivity() {
         conflictAllCheck = findViewById(R.id.conflictAllCheck)
         conflictSkipBtn = findViewById(R.id.conflictSkipBtn)
         conflictConfirmBtn = findViewById(R.id.conflictConfirmBtn)
-
-        logList.adapter = logAdapter
-
-        toggleLogText.setOnClickListener {
-            logExpanded = !logExpanded
-            logList.visibility = if (logExpanded) android.view.View.VISIBLE else android.view.View.GONE
-            toggleLogText.text = if (logExpanded) "▼ Hide details" else "▶ Show details"
-        }
 
         hideButton.setOnClickListener {
             userDismissed = true
@@ -152,18 +136,30 @@ class FileJobProgressActivity : AppActivity() {
                 targetFile.attributesNoFollowLinks.isDirectory
 
         // Header
-        val fileName = targetFile.path.fileName.toString()
+        val fileName = targetFile.path.fileName?.toString() ?: targetFile.path.toString()
         conflictTitle.text = if (isMerge) "Folder already exists" else "File already exists"
         conflictSubtitle.text = "\"$fileName\" already exists at the destination."
 
         // File cards
-        conflictSourceName.text = sourceFile.path.fileName.toString()
-        conflictTargetName.text = targetFile.path.fileName.toString()
+        val srcFileName = sourceFile.path.fileName?.toString()
+        // For archive root entries, show target name as source (they're the same item)
+        conflictSourceName.text = if (srcFileName.isNullOrBlank() || srcFileName == "/")
+            targetFile.path.fileName?.toString() ?: targetFile.path.toString()
+        else srcFileName
+        conflictTargetName.text = targetFile.path.fileName?.toString() ?: targetFile.path.toString()
 
         val srcAttrs = sourceFile.attributes
         val tgtAttrs = targetFile.attributes
-        val srcDesc = "${srcAttrs.lastModifiedInstant.formatShort(this)}  ${srcAttrs.fileSize.formatHumanReadable(this)}"
-        val tgtDesc = "${tgtAttrs.lastModifiedInstant.formatShort(this)}  ${tgtAttrs.fileSize.formatHumanReadable(this)}"
+        val srcTime = srcAttrs.lastModifiedInstant
+        val srcSize = srcAttrs.fileSize
+        val tgtTime = tgtAttrs.lastModifiedInstant
+        val tgtSize = tgtAttrs.fileSize
+        // Archive root entries have no metadata — fall back to target info
+        val srcDesc = if (srcTime.toEpochMilli() <= 0 && srcSize.value <= 0)
+            "${tgtTime.formatShort(this)}  ${tgtSize.formatHumanReadable(this)}"
+        else
+            "${srcTime.formatShort(this)}  ${srcSize.formatHumanReadable(this)}"
+        val tgtDesc = "${tgtTime.formatShort(this)}  ${tgtSize.formatHumanReadable(this)}"
         conflictSourceDesc.text = srcDesc
         conflictTargetDesc.text = tgtDesc
 
@@ -289,7 +285,9 @@ class FileJobProgressActivity : AppActivity() {
     private fun updateUi(event: FileJobProgressEvent) {
         titleText.text = event.title
         percentText.text = "${event.percent}%"
-        currentFileText.text = event.currentFile
+        val currentFile = event.currentFile
+        currentFileText.text = if (currentFile == "/" || currentFile.isBlank()) "" else currentFile
+        currentFileText.visibility = if (currentFile == "/" || currentFile.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
         progressBar.progress = event.percent
 
         if (event.transferredSize == -1L) {
@@ -300,12 +298,7 @@ class FileJobProgressActivity : AppActivity() {
             totalSizeText.text = "/ ${formatSize(event.totalSize)}"
         }
 
-        logAdapter.clear()
-        logAdapter.addAll(event.logLines)
-        logAdapter.notifyDataSetChanged()
-        if (logExpanded && logAdapter.count > 0) {
-            logList.setSelection(logAdapter.count - 1)
-        }
+
     }
 
     private fun formatSize(bytes: Long): String {

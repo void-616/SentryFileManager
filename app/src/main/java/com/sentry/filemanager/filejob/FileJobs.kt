@@ -398,8 +398,8 @@ private fun FileJob.postTransferSizeNotification(
         ) + " ($percent%)"
     }
     // Push to in-app progress UI
-    val logEntry = "$percent% — ${getFileName(currentSource)}"
-    if (progressLogLines.isEmpty() || progressLogLines.last() != logEntry) {
+    val logEntry = getFileName(currentSource)
+    if (logEntry.isNotBlank() && logEntry != "/" && (progressLogLines.isEmpty() || progressLogLines.last() != logEntry)) {
         progressLogLines.add(logEntry)
         if (progressLogLines.size > 100) progressLogLines.removeAt(0)
     }
@@ -474,7 +474,7 @@ private fun FileJob.postTransferCountNotification(
     // Push to in-app progress dialog
     val percentFromCount = if (fileCount > 0) (progress * 100 / fileCount) else 0
     val logEntry = getFileName(currentPath)
-    if (progressLogLines.isEmpty() || progressLogLines.last() != logEntry) {
+    if (logEntry.isNotBlank() && logEntry != "/" && (progressLogLines.isEmpty() || progressLogLines.last() != logEntry)) {
         progressLogLines.add(logEntry)
         if (progressLogLines.size > 100) progressLogLines.removeAt(0)
     }
