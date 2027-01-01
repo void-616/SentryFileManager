@@ -271,7 +271,7 @@
 
         <activity
             android:name="com.sentry.filemanager.about.SentryAboutActivity"
-            android:label="About Sentry File Manager"
+            android:label="About OG File Manager"
             android:theme="@style/Theme.MaterialFiles" />
 
         <activity
