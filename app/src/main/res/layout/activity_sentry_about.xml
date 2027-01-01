@@ -16,14 +16,14 @@
         <ImageView
             android:layout_width="120dp"
             android:layout_height="120dp"
-            android:src="@mipmap/launcher_icon"
+            android:src="@mipmap/launcher_icon_charcoal"
             android:scaleType="fitCenter"
             android:layout_marginTop="24dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SENTRY"
+            android:text="OG"
             android:textSize="36sp"
             android:textStyle="bold"
             android:textColor="#FFD700"
@@ -96,7 +96,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ABOUT SENTRY FILE MANAGER"
+                android:text="ABOUT OG FILE MANAGER"
                 android:textSize="11sp"
                 android:textColor="#FFD700"
                 android:letterSpacing="0.1"
@@ -105,7 +105,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sentry File Manager is a modern, privacy-focused, open-source file manager with a powerful feature set including tabs, automation, terminal integration and more."
+                android:text="OG File Manager is a fork of Sentry File Manager, a modern, privacy-focused, open-source file manager with a powerful feature set including tabs, automation, terminal integration and more."
                 android:textSize="13sp"
                 android:textColor="#CCCCCC"
                 android:layout_marginTop="8dp"
@@ -125,7 +125,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="♥  Built with love by Sentry"
+            android:text="♥  Built with love by OGDR"
             android:textSize="12sp"
             android:textColor="#FFD700"
             android:layout_marginTop="24dp"
