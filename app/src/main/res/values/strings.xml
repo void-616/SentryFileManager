@@ -734,6 +734,13 @@
 
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>
+    <string name="settings_launcher_icon_title">App icon color</string>
+    <string-array name="settings_launcher_icon_entries">
+        <item>Charcoal (default)</item><item>Blue</item><item>Cyan</item><item>Purple</item><item>Red</item>
+    </string-array>
+    <string-array name="settings_launcher_icon_values">
+        <item>charcoal</item><item>blue</item><item>cyan</item><item>purple</item><item>red</item>
+    </string-array>
     <string name="settings_locale_title">Language</string>
     <string name="settings_theme_color_title">Theme color</string>
     <string name="settings_theme_color_summary">Color that appears most frequently in the app</string>
