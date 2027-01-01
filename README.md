@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/launcher_icon.png" width="100" height="100" alt="Sentry File Manager Logo"/>
+<img src="app/src/main/res/mipmap-xxxhdpi/launcher_icon.png" width="100" height="100" alt="OG File Manager Logo"/>
 
-# Sentry File Manager
+# OG File Manager
 
 ### Powerful. Secure. Yours.
 
-[![Release](https://img.shields.io/github/v/release/void-616/SentryFileManager?color=FFD700&label=release&logo=github)](https://github.com/void-616/SentryFileManager/releases/latest)
+[![Release](https://img.shields.io/github/v/release/OGDR/SentryFileManager?color=FFD700&label=release&logo=github)](https://github.com/OGDR/SentryFileManager/releases/latest)
 [![License](https://img.shields.io/github/license/void-616/SentryFileManager?color=FFD700)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-6.0%2B-FFD700?logo=android&logoColor=white)](https://github.com/void-616/SentryFileManager/releases/latest)
-[![Telegram](https://img.shields.io/badge/Telegram-SentryFileManager-FFD700?logo=telegram)](https://t.me/SentryFileManager)
+[![Telegram](https://img.shields.io/badge/Telegram-SentryFileManager-FFD700?logo=telegram)](https://github.com/OGDR/SentryFileManager)
 
 A modern, privacy-focused, open-source Android file manager built for power users who demand control.
 
@@ -112,7 +112,7 @@ Contributions are welcome. Please open an issue first to discuss what you would 
 
 ## Credits
 
-Sentry File Manager is based on [MaterialFiles](https://github.com/zhanghai/MaterialFiles) by [Hai Zhang](https://github.com/zhanghai), which is licensed under the GNU General Public License v3.0.
+OG File Manager is a fork of Sentry File Manager, based on [MaterialFiles](https://github.com/zhanghai/MaterialFiles) by [Hai Zhang](https://github.com/zhanghai), which is licensed under the GNU General Public License v3.0.
 
 Additional features including tabs, terminal integration, automation, advanced search, crash logging, and more have been built on top of the original project.
 
@@ -142,7 +142,7 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 
 <div align="center">
 
-Built with ♥ by Sentry
+Built with ♥ by OGDR
 
 [GitHub](https://github.com/void-616) · [Telegram](https://t.me/SentryFileManager)
 
