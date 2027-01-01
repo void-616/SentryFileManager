@@ -7,13 +7,13 @@
 ### Powerful. Secure. Yours.
 
 [![Release](https://img.shields.io/github/v/release/OGDR/SentryFileManager?color=FFD700&label=release&logo=github)](https://github.com/OGDR/SentryFileManager/releases/latest)
-[![License](https://img.shields.io/github/license/void-616/SentryFileManager?color=FFD700)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-6.0%2B-FFD700?logo=android&logoColor=white)](https://github.com/void-616/SentryFileManager/releases/latest)
-[![Telegram](https://img.shields.io/badge/Telegram-SentryFileManager-FFD700?logo=telegram)](https://github.com/OGDR/SentryFileManager)
+[![License](https://img.shields.io/github/license/OGDR/SentryFileManager?color=FFD700)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-6.0%2B-FFD700?logo=android&logoColor=white)](https://github.com/OGDR/SentryFileManager/releases/latest)
+[![OGDR](https://img.shields.io/badge/GitHub-OGDR-FFD700?logo=github)](https://github.com/OGDR)
 
 A modern, privacy-focused, open-source Android file manager built for power users who demand control.
 
-[**⬇ Download Latest APK**](https://github.com/void-616/SentryFileManager/releases/latest)
+[**⬇ Download Latest APK**](https://github.com/OGDR/SentryFileManager/releases/latest)
 
 </div>
 
@@ -76,7 +76,7 @@ A modern, privacy-focused, open-source Android file manager built for power user
 
 | Platform | Link |
 |----------|------|
-| GitHub Releases | [**Download APK**](https://github.com/void-616/SentryFileManager/releases/latest) |
+| GitHub Releases | [**Download APK**](https://github.com/OGDR/SentryFileManager/releases/latest) |
 
 > **Requirements:** Android 6.0 (API 23) or higher
 
@@ -86,7 +86,7 @@ A modern, privacy-focused, open-source Android file manager built for power user
 
 ```bash
 # Clone the repository
-git clone https://github.com/void-616/SentryFileManager.git
+git clone https://github.com/OGDR/SentryFileManager.git
 cd SentryFileManager
 
 # Build debug APK
@@ -104,9 +104,9 @@ Open in Android Studio for full development support.
 
 Contributions are welcome. Please open an issue first to discuss what you would like to change.
 
-- [Report a bug](https://github.com/void-616/SentryFileManager/issues/new)
-- [Request a feature](https://github.com/void-616/SentryFileManager/issues/new)
-- [Join Telegram](https://t.me/SentryFileManager)
+- [Report a bug](https://github.com/OGDR/SentryFileManager/issues/new)
+- [Request a feature](https://github.com/OGDR/SentryFileManager/issues/new)
+- [Join Telegram](https://github.com/OGDR/SentryFileManager)
 
 ---
 
@@ -144,6 +144,6 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 
 Built with ♥ by OGDR
 
-[GitHub](https://github.com/void-616) · [Telegram](https://t.me/SentryFileManager)
+[GitHub](https://github.com/OGDR) · [Telegram](https://github.com/OGDR/SentryFileManager)
 
 </div>
