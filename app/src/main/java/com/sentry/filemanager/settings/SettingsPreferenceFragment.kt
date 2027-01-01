@@ -21,6 +21,16 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.settings)
 
+        preferenceScreen.findPreference<androidx.preference.ListPreference>("ogdr_launcher_icon_color")
+            ?.setOnPreferenceChangeListener { _, newValue ->
+                LauncherIconManager.apply(requireContext(), newValue as String)
+                true
+            }
+        LauncherIconManager.apply(
+            requireContext(),
+            preferenceScreen.findPreference<androidx.preference.ListPreference>("ogdr_launcher_icon_color")?.value ?: "charcoal"
+        )
+
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             localePreference.setApplicationLocalesPre33 = { locales ->
