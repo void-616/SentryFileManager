@@ -805,7 +805,7 @@
 
     <string name="about_author_title">Project</string>
 
-    <string name="about_author_name_title">Sentry File Manager</string>
+    <string name="about_author_name_title">OG File Manager</string>
 
     <string name="about_author_github_title">Release Notes</string>
 
@@ -820,7 +820,7 @@
 
     <string name="about_profile_title">GitHub Profile</string>
 
-    <string name="about_description_title">About Sentry</string>
+    <string name="about_description_title">About OG File Manager</string>
 
     <string name="about_description_summary">
     Privacy-focused file manager built for power users.
@@ -832,7 +832,7 @@
     • Automation Engine
     • Archive Extensions
 
-    Built by Sentry.
+    Forked by OGDR from Sentry File Manager.
     </string>
 
     <!-- Conflict resolution settings -->
