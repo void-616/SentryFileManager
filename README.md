@@ -1,6 +1,5 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/launcher_icon.png" width="100" height="100" alt="OG File Manager Logo"/>
 
 # OG File Manager
 
@@ -106,7 +105,7 @@ Contributions are welcome. Please open an issue first to discuss what you would 
 
 - [Report a bug](https://github.com/OGDR/SentryFileManager/issues/new)
 - [Request a feature](https://github.com/OGDR/SentryFileManager/issues/new)
-- [Join Telegram](https://github.com/OGDR/SentryFileManager)
+- [Open the OGDR repository](https://github.com/OGDR/SentryFileManager)
 
 ---
 
@@ -144,6 +143,6 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 
 Built with ♥ by OGDR
 
-[GitHub](https://github.com/OGDR) · [Telegram](https://github.com/OGDR/SentryFileManager)
+[GitHub](https://github.com/OGDR) · [OGDR Repository](https://github.com/OGDR/SentryFileManager)
 
 </div>
