@@ -163,9 +163,9 @@ class AboutFragment : Fragment() {
     private fun downloadApk(apkUrl: String, version: String) {
         try {
             val dm = requireContext().getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val fileName = "SentryFileManager-v$version.apk"
+            val fileName = "OGFileManager-v$version.apk"
             val request = DownloadManager.Request(Uri.parse(apkUrl)).apply {
-                setTitle("SentryFM v$version")
+                setTitle("OG File Manager v$version")
                 setDescription("Downloading update…")
                 setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
@@ -186,11 +186,11 @@ class AboutFragment : Fragment() {
     }
 
     companion object {
-        private val GITHUB_URI = Uri.parse("https://github.com/void-616/SentryFileManager")
-        private val RELEASE_NOTES_URI = Uri.parse("https://github.com/void-616/SentryFileManager/releases")
-        private val CHANGELOG_URI = Uri.parse("https://github.com/void-616/SentryFileManager/commits/master")
-        private val TELEGRAM_URI = Uri.parse("https://t.me/SentryFileManager")
+        private val GITHUB_URI = Uri.parse("https://github.com/OGDR/SentryFileManager")
+        private val RELEASE_NOTES_URI = Uri.parse("https://github.com/OGDR/SentryFileManager/releases")
+        private val CHANGELOG_URI = Uri.parse("https://github.com/OGDR/SentryFileManager/commits/master")
+        private val TELEGRAM_URI = Uri.parse("https://github.com/OGDR")
         private const val GITHUB_API_RELEASES =
-            "https://api.github.com/repos/void-616/SentryFileManager/releases/latest"
+            "https://api.github.com/repos/OGDR/SentryFileManager/releases/latest"
     }
 }
