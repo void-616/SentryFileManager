@@ -22,7 +22,9 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         // One-time upgrade migration: earlier builds persisted Charcoal as the
         // default. Replace that old default with Blue so existing installs
         // receive the new default as well as fresh installs.
-        val preferences = preferenceManager.sharedPreferences
+        val preferences = requireNotNull(preferenceManager.sharedPreferences) {
+            "Launcher icon selection requires the default SharedPreferences store"
+        }
         val iconColorKey = "ogdr_launcher_icon_color"
         val blueDefaultMigrationKey = "ogdr_launcher_icon_blue_default_migrated"
         if (!preferences.getBoolean(blueDefaultMigrationKey, false)) {
@@ -43,7 +45,8 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
                 // Save before changing aliases because PackageManager may stop
                 // this process after its atomic package-change notification.
-                if (!preferenceManager.sharedPreferences.edit()
+                val currentPreferences = requireNotNull(preferenceManager.sharedPreferences)
+                if (!currentPreferences.edit()
                         .putString(iconColorKey, selectedColor)
                         .commit()) {
                     return@setOnPreferenceChangeListener false
