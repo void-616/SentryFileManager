@@ -1,6 +1,9 @@
 /*
  * OGDR launcher icon selection.
- * Updates launcher aliases atomically on Android 13 and newer.
+ *
+ * The modern path updates aliases as one PackageManager transaction, then lets
+ * PackageManager send its immediate package-changed notification so launchers
+ * refresh the icon after the full transaction has completed.
  */
 package com.sentry.filemanager.settings
 
@@ -22,20 +25,39 @@ object LauncherIconManager {
         )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Android applies all alias state changes atomically through this API.
-            // Keep the current app session alive and complete the state update before returning.
-            val updates = colors.map { color ->
-                PackageManager.ComponentEnabledSetting(
-                    component(color),
-                    if (color == chosen) {
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    } else {
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                    },
-                    PackageManager.DONT_KILL_APP or PackageManager.SYNCHRONOUS
-                )
+            // Only update components whose effective enabled state is different.
+            // This avoids restarting the app when Settings is merely opened.
+            val updates = colors.mapNotNull { color ->
+                val name = component(color)
+                val shouldBeEnabled = color == chosen
+                val isEnabled = try {
+                    pm.getActivityInfo(name, 0)
+                    true
+                } catch (_: PackageManager.NameNotFoundException) {
+                    false
+                }
+
+                if (isEnabled == shouldBeEnabled) {
+                    null
+                } else {
+                    PackageManager.ComponentEnabledSetting(
+                        name,
+                        if (shouldBeEnabled) {
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        } else {
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        },
+                        0
+                    )
+                }
             }
-            pm.setComponentEnabledSettings(updates)
+
+            if (updates.isNotEmpty()) {
+                // No DONT_KILL_APP: PackageManager sends the package-changed
+                // notification immediately. All alias states are already
+                // committed atomically before that notification can stop us.
+                pm.setComponentEnabledSettings(updates)
+            }
         } else {
             // Compatibility path for Android 6–12.
             pm.setComponentEnabledSetting(
