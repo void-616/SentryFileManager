@@ -11,6 +11,14 @@
 
     <PreferenceCategory android:title="@string/settings_interface_title">
 
+        <ListPreference
+            android:key="ogdr_launcher_icon_color"
+            android:title="@string/settings_launcher_icon_title"
+            android:defaultValue="blue"
+            android:entries="@array/settings_launcher_icon_entries"
+            android:entryValues="@array/settings_launcher_icon_values"
+            app:useSimpleSummaryProvider="true" />
+
         <com.sentry.filemanager.settings.LocalePreference
             android:key="@string/pref_key_locale"
             android:title="@string/settings_locale_title" />

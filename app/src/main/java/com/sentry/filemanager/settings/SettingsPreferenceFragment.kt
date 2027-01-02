@@ -19,7 +19,46 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
+        // One-time upgrade migration: earlier builds persisted Charcoal as the
+        // default. Replace that old default with Blue so existing installs
+        // receive the new default as well as fresh installs.
+        val preferences = requireNotNull(preferenceManager.sharedPreferences) {
+            "Launcher icon selection requires the default SharedPreferences store"
+        }
+        val iconColorKey = "ogdr_launcher_icon_color"
+        val blueDefaultMigrationKey = "ogdr_launcher_icon_blue_default_migrated"
+        if (!preferences.getBoolean(blueDefaultMigrationKey, false)) {
+            val savedColor = preferences.getString(iconColorKey, null)
+            val editor = preferences.edit().putBoolean(blueDefaultMigrationKey, true)
+            if (savedColor == null || savedColor == "charcoal") {
+                editor.putString(iconColorKey, "blue")
+            }
+            editor.commit()
+        }
+
         addPreferencesFromResource(R.xml.settings)
+
+        preferenceScreen.findPreference<androidx.preference.ListPreference>(iconColorKey)
+            ?.setOnPreferenceChangeListener { _, newValue ->
+                val selectedColor = newValue as? String
+                    ?: return@setOnPreferenceChangeListener false
+
+                // Save before changing aliases because PackageManager may stop
+                // this process after its atomic package-change notification.
+                val currentPreferences = requireNotNull(preferenceManager.sharedPreferences)
+                if (!currentPreferences.edit()
+                        .putString(iconColorKey, selectedColor)
+                        .commit()) {
+                    return@setOnPreferenceChangeListener false
+                }
+
+                LauncherIconManager.apply(requireContext(), selectedColor)
+                true
+            }
+        LauncherIconManager.apply(
+            requireContext(),
+            preferenceScreen.findPreference<androidx.preference.ListPreference>("ogdr_launcher_icon_color")?.value ?: "blue"
+        )
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
