@@ -5,5 +5,5 @@
             <solid android:color="@color/launcher_icon_background_cyan" />
         </shape>
     </item>
-    <item android:drawable="@mipmap/launcher_icon_foreground" />
+    <item android:drawable="@drawable/ic_file_manager_launcher_foreground" />
 </layer-list>
