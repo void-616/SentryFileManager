@@ -1,9 +1,10 @@
 /*
  * OGDR launcher icon selection.
  *
- * The modern path updates aliases as one PackageManager transaction, then lets
- * PackageManager send its immediate package-changed notification so launchers
- * refresh the icon after the full transaction has completed.
+ * On Android 13+, set every launcher alias explicitly in one PackageManager
+ * transaction. Do not infer enabled state from getActivityInfo(): component
+ * lookup and component enabled state are separate things, and querying an
+ * existing disabled alias can make it look like it is already enabled.
  */
 package com.sentry.filemanager.settings
 
@@ -25,41 +26,28 @@ object LauncherIconManager {
         )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Only update components whose effective enabled state is different.
-            // This avoids restarting the app when Settings is merely opened.
-            val updates = colors.mapNotNull { color ->
-                val name = component(color)
-                val shouldBeEnabled = color == chosen
-                val isEnabled = try {
-                    pm.getActivityInfo(name, 0)
-                    true
-                } catch (_: PackageManager.NameNotFoundException) {
-                    false
-                }
-
-                if (isEnabled == shouldBeEnabled) {
-                    null
-                } else {
-                    PackageManager.ComponentEnabledSetting(
-                        name,
-                        if (shouldBeEnabled) {
-                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                        } else {
-                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                        },
-                        0
-                    )
-                }
+            // Always send the complete desired state. Looking up ActivityInfo
+            // does not reliably tell us whether a disabled alias is enabled.
+            // Applying all five states together also avoids an intermediate
+            // state with no launcher entry or two active launcher entries.
+            val updates = colors.map { color ->
+                PackageManager.ComponentEnabledSetting(
+                    component(color),
+                    if (color == chosen) {
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    } else {
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                    },
+                    0
+                )
             }
 
-            if (updates.isNotEmpty()) {
-                // No DONT_KILL_APP: PackageManager sends the package-changed
-                // notification immediately. All alias states are already
-                // committed atomically before that notification can stop us.
-                pm.setComponentEnabledSettings(updates)
-            }
+            // The complete alias state is committed atomically. Android may
+            // restart this process after notifying launchers of the change.
+            pm.setComponentEnabledSettings(updates)
         } else {
-            // Compatibility path for Android 6–12.
+            // Compatibility path for Android 6–12. Enable the new alias first
+            // and retain the process while the remaining aliases are disabled.
             pm.setComponentEnabledSetting(
                 component(chosen),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
