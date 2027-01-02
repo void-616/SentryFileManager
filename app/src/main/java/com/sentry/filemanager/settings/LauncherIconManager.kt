@@ -1,19 +1,19 @@
 /*
  * OGDR launcher icon selection.
  *
- * On Android 13+, set every launcher alias explicitly in one PackageManager
- * transaction. Do not infer enabled state from getActivityInfo(): component
- * lookup and component enabled state are separate things, and querying an
- * existing disabled alias can make it look like it is already enabled.
+ * Update inactive aliases first without killing the app, then enable the
+ * selected alias last. The final state change sends the package-changed
+ * notification after the other alias states have already been committed.
  */
 package com.sentry.filemanager.settings
 
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
+import android.util.Log
 
 object LauncherIconManager {
+    private const val TAG = "LauncherIconManager"
     private val colors = listOf("blue", "charcoal", "cyan", "purple", "red")
 
     fun apply(context: Context, selected: String) {
@@ -25,41 +25,38 @@ object LauncherIconManager {
             "${context.packageName}.LauncherIcon${color.replaceFirstChar { it.uppercase() }}"
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Always send the complete desired state. Looking up ActivityInfo
-            // does not reliably tell us whether a disabled alias is enabled.
-            // Applying all five states together also avoids an intermediate
-            // state with no launcher entry or two active launcher entries.
-            val updates = colors.map { color ->
-                PackageManager.ComponentEnabledSetting(
-                    component(color),
-                    if (color == chosen) {
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    } else {
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                    },
-                    0
-                )
-            }
-
-            // The complete alias state is committed atomically. Android may
-            // restart this process after notifying launchers of the change.
-            pm.setComponentEnabledSettings(updates)
-        } else {
-            // Compatibility path for Android 6–12. Enable the new alias first
-            // and retain the process while the remaining aliases are disabled.
+        // Disable every non-selected alias first. DONT_KILL_APP lets this
+        // finish before the final update notifies the launcher.
+        colors.filter { it != chosen }.forEach { color ->
             pm.setComponentEnabledSetting(
-                component(chosen),
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                component(color),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP
             )
-            colors.filter { it != chosen }.forEach { color ->
-                pm.setComponentEnabledSetting(
-                    component(color),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP
-                )
-            }
+        }
+
+        // Enable the requested alias last. Using flags=0 makes PackageManager
+        // send its package-changed notification immediately, after the other
+        // aliases have their final disabled state.
+        pm.setComponentEnabledSetting(
+            component(chosen),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            0
+        )
+
+        // Verify the persisted component override rather than assuming that
+        // a successful call means Android accepted the intended alias state.
+        val enabledAliases = colors.filter { color ->
+            pm.getComponentEnabledSetting(component(color)) ==
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        }
+        if (enabledAliases != listOf(chosen)) {
+            Log.e(
+                TAG,
+                "Launcher alias mismatch. Requested=$chosen, enabled=$enabledAliases"
+            )
+        } else {
+            Log.i(TAG, "Launcher icon alias changed to $chosen")
         }
     }
 }
