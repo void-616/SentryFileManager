@@ -14,12 +14,25 @@ object LauncherIconManager {
     fun apply(context: Context, selected: String) {
         val chosen = selected.takeIf { it in colors } ?: "charcoal"
         val pm = context.packageManager
-        colors.forEach { color ->
-            val component = ComponentName(context, "com.sentry.filemanager.LauncherIcon${color.replaceFirstChar { it.uppercase() }}")
+
+        fun component(color: String) = ComponentName(
+            context,
+            "com.sentry.filemanager.LauncherIcon${color.replaceFirstChar { it.uppercase() }}"
+        )
+
+        // Enable the new launcher entry FIRST. Disabling the alias that launched
+        // this process can terminate it, so doing that first can interrupt the
+        // loop before the newly selected alias is enabled.
+        pm.setComponentEnabledSetting(
+            component(chosen),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP
+        )
+
+        colors.filter { it != chosen }.forEach { color ->
             pm.setComponentEnabledSetting(
-                component,
-                if (color == chosen) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                component(color),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP
             )
         }
