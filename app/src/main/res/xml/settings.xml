@@ -14,7 +14,7 @@
         <ListPreference
             android:key="ogdr_launcher_icon_color"
             android:title="@string/settings_launcher_icon_title"
-            android:defaultValue="charcoal"
+            android:defaultValue="blue"
             android:entries="@array/settings_launcher_icon_entries"
             android:entryValues="@array/settings_launcher_icon_values"
             app:useSimpleSummaryProvider="true" />

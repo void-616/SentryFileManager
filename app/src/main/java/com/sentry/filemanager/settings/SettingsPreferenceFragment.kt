@@ -28,7 +28,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             }
         LauncherIconManager.apply(
             requireContext(),
-            preferenceScreen.findPreference<androidx.preference.ListPreference>("ogdr_launcher_icon_color")?.value ?: "charcoal"
+            preferenceScreen.findPreference<androidx.preference.ListPreference>("ogdr_launcher_icon_color")?.value ?: "blue"
         )
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape android:shape="rectangle"><solid android:color="@color/launcher_icon_background_red" /></shape></item>
-    <item android:drawable="@drawable/launcher_icon_og_foreground" />
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/launcher_icon_background_red" />
+        </shape>
+    </item>
+    <item android:drawable="@mipmap/launcher_icon_foreground" />
 </layer-list>
